@@ -83,6 +83,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
         <SummaryCards
           incomeThisMonthCents={budgetSummary.incomeThisMonthCents}
+          totalPlannedCents={budgetSummary.totalPlannedCents}
+          leftToPlanCents={budgetSummary.leftToPlanCents}
           spentThisMonthCents={budgetSummary.spentThisMonthCents}
           categoryCount={profile.categories.length}
         />
