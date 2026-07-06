@@ -8,6 +8,10 @@ import { CategoryForm } from "./_components/CategoryForm";
 import { TransactionList } from "./_components/TransactionList";
 import { CategoryList } from "./_components/CategoryList";
 import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
+import {
+  calculateBudgetSummary,
+  getCurrentBudgetMonth,
+} from "@/domain/budget/calculations";
 
 export const dynamic = "force-dynamic";
 
@@ -20,12 +24,8 @@ type ProfilePageProps = {
 export default async function ProfilePage({ params }: ProfilePageProps) {
   const { profileId } = await params;
 
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  const monthStart = new Date(currentYear, currentMonth - 1, 1);
-  const nextMonthStart = new Date(currentYear, currentMonth, 1);
+  const { currentYear, currentMonth, monthStart, nextMonthStart } =
+  getCurrentBudgetMonth();
 
   const profile = await prisma.profile.findUnique({
     where: {
@@ -63,21 +63,12 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     notFound();
   }
 
-  const transactionsThisMonth = profile.transactions.filter(
-    (transaction) =>
-      transaction.date >= monthStart && transaction.date < nextMonthStart,
-  );
-
-  const spentThisMonthCents = transactionsThisMonth
-    .filter((transaction) => transaction.amountCents < 0)
-    .reduce(
-      (total, transaction) => total + Math.abs(transaction.amountCents),
-      0,
-    );
-
-  const incomeThisMonthCents = transactionsThisMonth
-    .filter((transaction) => transaction.amountCents > 0)
-    .reduce((total, transaction) => total + transaction.amountCents, 0);
+  const budgetSummary = calculateBudgetSummary({
+  transactions: profile.transactions,
+  categories: profile.categories,
+  monthStart,
+  nextMonthStart,
+  });
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
@@ -91,8 +82,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
         />
 
         <SummaryCards
-          incomeThisMonthCents={incomeThisMonthCents}
-          spentThisMonthCents={spentThisMonthCents}
+          incomeThisMonthCents={budgetSummary.incomeThisMonthCents}
+          spentThisMonthCents={budgetSummary.spentThisMonthCents}
           categoryCount={profile.categories.length}
         />
 
@@ -112,7 +103,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               currentYear={currentYear}
               currentMonth={currentMonth}
               categories={profile.categories}
-              transactionsThisMonth={transactionsThisMonth}
+              transactionsThisMonth={budgetSummary.transactionsThisMonth}
             />
 
             <TransactionList transactions={profile.transactions} />
