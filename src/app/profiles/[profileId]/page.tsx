@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { createCategory, createTransaction } from "./actions";
+import {
+  createCategory,
+  createTransaction,
+  deleteTransaction,
+} from "./actions";
 import { ProfileHeader } from "./_components/ProfileHeader";
 import { SummaryCards } from "./_components/SummaryCards";
 import { TransactionForm } from "./_components/TransactionForm";
@@ -72,6 +76,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
+  const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -108,7 +113,10 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               transactionsThisMonth={budgetSummary.transactionsThisMonth}
             />
 
-            <TransactionList transactions={profile.transactions} />
+            <TransactionList
+              transactions={profile.transactions}
+              deleteAction={deleteTransactionForProfile}
+            />
 
             <CategoryList categories={profile.categories} />
           </div>

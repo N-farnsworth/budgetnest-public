@@ -209,3 +209,28 @@ export async function setCategoryPlan(
   revalidatePath(`/profiles/${profileId}`);
   redirect(`/profiles/${profileId}`);
 }
+
+export async function deleteTransaction(
+  profileId: string,
+  transactionId: string,
+) {
+  const transaction = await prisma.transaction.findFirst({
+    where: {
+      id: transactionId,
+      profileId,
+    },
+  });
+
+  if (!transaction) {
+    throw new Error("Transaction not found for this profile.");
+  }
+
+  await prisma.transaction.delete({
+    where: {
+      id: transaction.id,
+    },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  redirect(`/profiles/${profileId}`);
+}
