@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -37,9 +38,10 @@ export default async function HomePage() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {household?.profiles.map((profile) => (
-            <div
+            <Link
               key={profile.id}
-              className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg"
+              href={`/profiles/${profile.id}`}
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg transition hover:border-emerald-400 hover:bg-slate-800"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400 text-lg font-bold text-slate-950">
                 {profile.name.charAt(0).toUpperCase()}
@@ -50,7 +52,7 @@ export default async function HomePage() {
               <p className="mt-2 text-sm text-slate-400">
                 Personal budget profile
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
