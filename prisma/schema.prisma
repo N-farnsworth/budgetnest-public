@@ -28,6 +28,7 @@ model Profile {
 
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
   categories Category[]
+  transactions Transaction[]
 
   @@unique([householdId, name])
 }
@@ -41,6 +42,26 @@ model Category {
   updatedAt DateTime @updatedAt
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
 
   @@unique([profileId, name])
+}
+
+
+model Transaction {
+  id          String   @id @default(cuid())
+  profileId   String
+  categoryId  String?
+  date        DateTime
+  payee       String
+  notes       String?
+  amountCents Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profile  Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([profileId, date])
+  @@index([categoryId])
 }
