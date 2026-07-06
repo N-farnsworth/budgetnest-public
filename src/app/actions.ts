@@ -3,24 +3,28 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { ActionResult } from "@/lib/action-result";
 
 const DEFAULT_HOUSEHOLD_ID = "default-household";
 
-export async function createProfile(formData: FormData) {
+export async function createProfile(
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
   const rawName = formData.get("name");
 
   if (typeof rawName !== "string") {
-    throw new Error("Profile name is required.");
+    return { success: false, error: "Profile name is required." };
   }
 
   const name = rawName.trim();
 
   if (name.length === 0) {
-    throw new Error("Profile name cannot be empty.");
+    return { success: false, error: "Profile name cannot be empty." };
   }
 
   if (name.length > 40) {
-    throw new Error("Profile name must be 40 characters or fewer.");
+    return { success: false, error: "Profile name must be 40 characters or fewer." };
   }
 
   const household = await prisma.household.findUnique({
@@ -30,7 +34,7 @@ export async function createProfile(formData: FormData) {
   });
 
   if (!household) {
-    throw new Error("Default household does not exist. Run npm run db:seed first.");
+    return { success: false, error: "Default household does not exist. Run npm run db:seed first." };
   }
 
   const existingProfile = await prisma.profile.findFirst({
@@ -41,7 +45,7 @@ export async function createProfile(formData: FormData) {
   });
 
   if (existingProfile) {
-    throw new Error(`A profile named "${name}" already exists.`);
+    return { success: false, error: `A profile named "${name}" already exists.` };
   }
 
   await prisma.profile.create({

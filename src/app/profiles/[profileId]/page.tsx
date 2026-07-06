@@ -4,6 +4,7 @@ import {
   createCategory,
   createTransaction,
   deleteTransaction,
+  setCategoryPlan,
 } from "./actions";
 import { ProfileHeader } from "./_components/ProfileHeader";
 import { SummaryCards } from "./_components/SummaryCards";
@@ -29,7 +30,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const { profileId } = await params;
 
   const { currentYear, currentMonth, monthStart, nextMonthStart } =
-  getCurrentBudgetMonth();
+    getCurrentBudgetMonth();
 
   const profile = await prisma.profile.findUnique({
     where: {
@@ -71,15 +72,16 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   }
 
   const budgetSummary = calculateBudgetSummary({
-  transactions: profile.transactions,
-  categories: profile.categories,
-  monthStart,
-  nextMonthStart,
+    transactions: profile.transactions,
+    categories: profile.categories,
+    monthStart,
+    nextMonthStart,
   });
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
+  const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -114,6 +116,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               currentMonth={currentMonth}
               categories={profile.categories}
               transactionsThisMonth={budgetSummary.transactionsThisMonth}
+              setCategoryPlanAction={setCategoryPlanForProfile}
             />
 
             <TransactionList

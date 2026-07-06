@@ -5,23 +5,28 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { parseMonthNumber, parseYearNumber } from "@/lib/form-parsing";
 import { parseDollarAmountToCents } from "@/lib/money";
+import { ActionResult } from "@/lib/action-result";
 
-export async function createCategory(profileId: string, formData: FormData) {
+export async function createCategory(
+  profileId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
   const rawName = formData.get("name");
   const rawGroupName = formData.get("groupName");
 
   if (typeof rawName !== "string") {
-    throw new Error("Category name is required.");
+    return { success: false, error: "Category name is required." };
   }
 
   const name = rawName.trim();
 
   if (name.length === 0) {
-    throw new Error("Category name cannot be empty.");
+    return { success: false, error: "Category name cannot be empty." };
   }
 
   if (name.length > 40) {
-    throw new Error("Category name must be 40 characters or fewer.");
+    return { success: false, error: "Category name must be 40 characters or fewer." };
   }
 
   const groupName =
@@ -36,7 +41,7 @@ export async function createCategory(profileId: string, formData: FormData) {
   });
 
   if (!profile) {
-    throw new Error("Profile not found.");
+    return { success: false, error: "Profile not found." };
   }
 
   const existingCategory = await prisma.category.findFirst({
@@ -47,7 +52,7 @@ export async function createCategory(profileId: string, formData: FormData) {
   });
 
   if (existingCategory) {
-    throw new Error(`A category named "${name}" already exists.`);
+    return { success: false, error: `A category named "${name}" already exists.` };
   }
 
   await prisma.category.create({
@@ -62,7 +67,11 @@ export async function createCategory(profileId: string, formData: FormData) {
   redirect(`/profiles/${profileId}`);
 }
 
-export async function createTransaction(profileId: string, formData: FormData) {
+export async function createTransaction(
+  profileId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
   const rawDate = formData.get("date");
   const rawPayee = formData.get("payee");
   const rawAmount = formData.get("amount");
@@ -71,36 +80,42 @@ export async function createTransaction(profileId: string, formData: FormData) {
   const rawNotes = formData.get("notes");
 
   if (typeof rawDate !== "string" || rawDate.trim().length === 0) {
-    throw new Error("Transaction date is required.");
+    return { success: false, error: "Transaction date is required." };
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-    throw new Error("Date must be YYYY-MM-DD format.");
+    return { success: false, error: "Date must be YYYY-MM-DD format." };
   }
 
   if (typeof rawPayee !== "string") {
-    throw new Error("Payee is required.");
+    return { success: false, error: "Payee is required." };
   }
 
   const payee = rawPayee.trim();
 
   if (payee.length === 0) {
-    throw new Error("Payee cannot be empty.");
+    return { success: false, error: "Payee cannot be empty." };
   }
 
   if (payee.length > 80) {
-    throw new Error("Payee must be 80 characters or fewer.");
+    return { success: false, error: "Payee must be 80 characters or fewer." };
   }
 
   if (typeof rawAmount !== "string") {
-    throw new Error("Amount is required.");
+    return { success: false, error: "Amount is required." };
   }
 
   if (rawType !== "outflow" && rawType !== "inflow") {
-    throw new Error("Transaction type must be outflow or inflow.");
+    return { success: false, error: "Transaction type must be outflow or inflow." };
   }
 
-  const cents = parseDollarAmountToCents(rawAmount);
+  let cents: number;
+  try {
+    cents = parseDollarAmountToCents(rawAmount);
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Invalid amount." };
+  }
+
   const amountCents = rawType === "outflow" ? -cents : cents;
 
   const categoryId =
@@ -120,7 +135,7 @@ export async function createTransaction(profileId: string, formData: FormData) {
   });
 
   if (!profile) {
-    throw new Error("Profile not found.");
+    return { success: false, error: "Profile not found." };
   }
 
   if (categoryId) {
@@ -132,7 +147,7 @@ export async function createTransaction(profileId: string, formData: FormData) {
     });
 
     if (!category) {
-      throw new Error("Category not found for this profile.");
+      return { success: false, error: "Category not found for this profile." };
     }
   }
 
@@ -154,17 +169,30 @@ export async function createTransaction(profileId: string, formData: FormData) {
 export async function setCategoryPlan(
   profileId: string,
   categoryId: string,
+  _prevState: ActionResult,
   formData: FormData,
-) {
+): Promise<ActionResult> {
   const rawPlanned = formData.get("planned");
-  const year = parseYearNumber(formData.get("year"));
-  const month = parseMonthNumber(formData.get("month"));
 
-  if (typeof rawPlanned !== "string") {
-    throw new Error("Planned amount is required.");
+  let year: number;
+  let month: number;
+  try {
+    year = parseYearNumber(formData.get("year"));
+    month = parseMonthNumber(formData.get("month"));
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Invalid date." };
   }
 
-  const plannedCents = parseDollarAmountToCents(rawPlanned);
+  if (typeof rawPlanned !== "string") {
+    return { success: false, error: "Planned amount is required." };
+  }
+
+  let plannedCents: number;
+  try {
+    plannedCents = parseDollarAmountToCents(rawPlanned);
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Invalid amount." };
+  }
 
   const category = await prisma.category.findFirst({
     where: {
@@ -174,7 +202,7 @@ export async function setCategoryPlan(
   });
 
   if (!category) {
-    throw new Error("Category not found for this profile.");
+    return { success: false, error: "Category not found for this profile." };
   }
 
   await prisma.$transaction(async (tx) => {

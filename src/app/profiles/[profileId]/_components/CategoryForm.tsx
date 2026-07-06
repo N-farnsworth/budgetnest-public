@@ -1,11 +1,20 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionResult } from "@/lib/action-result";
+
 type CategoryFormProps = {
-  action: (formData: FormData) => void | Promise<void>;
+  action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
 };
 
+const initialState: ActionResult = { success: true };
+
 export function CategoryForm({ action }: CategoryFormProps) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
+
   return (
     <form
-      action={action}
+      action={formAction}
       className="rounded-2xl border border-slate-800 bg-slate-900 p-6"
     >
       <h2 className="text-xl font-semibold">Add category</h2>
@@ -13,6 +22,12 @@ export function CategoryForm({ action }: CategoryFormProps) {
       <p className="mt-2 text-sm text-slate-400">
         Create a budget bucket for this profile.
       </p>
+
+      {state.error && (
+        <p className="mt-3 rounded-lg border border-rose-400/40 bg-rose-400/10 px-4 py-2 text-sm text-rose-300">
+          {state.error}
+        </p>
+      )}
 
       <div className="mt-5 space-y-3">
         <input
@@ -31,9 +46,10 @@ export function CategoryForm({ action }: CategoryFormProps) {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-emerald-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300"
+          disabled={isPending}
+          className="w-full rounded-lg bg-emerald-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50"
         >
-          Add Category
+          {isPending ? "Adding..." : "Add Category"}
         </button>
       </div>
     </form>
