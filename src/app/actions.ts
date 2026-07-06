@@ -58,3 +58,58 @@ export async function createProfile(
   revalidatePath("/");
   redirect("/");
 }
+
+export async function renameProfile(
+  profileId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawName = formData.get("name");
+
+  if (typeof rawName !== "string") {
+    return { success: false, error: "Profile name is required." };
+  }
+
+  const name = rawName.trim();
+
+  if (name.length === 0) {
+    return { success: false, error: "Profile name cannot be empty." };
+  }
+
+  if (name.length > 40) {
+    return { success: false, error: "Profile name must be 40 characters or fewer." };
+  }
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: profileId },
+  });
+
+  if (!profile) {
+    return { success: false, error: "Profile not found." };
+  }
+
+  if (profile.name === name) {
+    return { success: true };
+  }
+
+  const existing = await prisma.profile.findFirst({
+    where: {
+      householdId: profile.householdId,
+      name,
+      id: { not: profileId },
+    },
+  });
+
+  if (existing) {
+    return { success: false, error: `A profile named "${name}" already exists.` };
+  }
+
+  await prisma.profile.update({
+    where: { id: profileId },
+    data: { name },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  revalidatePath("/");
+  return { success: true };
+}

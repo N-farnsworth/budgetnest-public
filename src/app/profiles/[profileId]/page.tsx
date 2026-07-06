@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { renameProfile } from "@/app/actions";
 import {
   createCategory,
   createTransaction,
@@ -16,6 +17,7 @@ import { CategoryForm } from "./_components/CategoryForm";
 import { TransactionList } from "./_components/TransactionList";
 import { CategoryList } from "./_components/CategoryList";
 import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
+import { ProfileSettings } from "./_components/ProfileSettings";
 import {
   calculateBudgetSummary,
   getCurrentBudgetMonth,
@@ -88,6 +90,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const editTransactionForProfile = editTransaction.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
   const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
+  const renameProfileAction = renameProfile.bind(null, profile.id);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -136,6 +139,11 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               categories={profile.categories}
               deleteAction={deleteCategoryForProfile}
               renameAction={renameCategoryForProfile}
+            />
+
+            <ProfileSettings
+              profileName={profile.name}
+              renameAction={renameProfileAction}
             />
           </div>
         </div>
