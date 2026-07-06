@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   createCategory,
   createTransaction,
+  deleteCategory,
   deleteTransaction,
   setCategoryPlan,
 } from "./actions";
@@ -80,6 +81,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
+  const deleteCategoryForProfile = deleteCategory.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
   const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
 
@@ -124,7 +126,10 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               deleteAction={deleteTransactionForProfile}
             />
 
-            <CategoryList categories={profile.categories} />
+            <CategoryList
+              categories={profile.categories}
+              deleteAction={deleteCategoryForProfile}
+            />
           </div>
         </div>
       </section>

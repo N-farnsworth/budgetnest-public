@@ -244,6 +244,30 @@ export async function setCategoryPlan(
   redirect(`/profiles/${profileId}`);
 }
 
+export async function deleteCategory(
+  profileId: string,
+  categoryId: string,
+) {
+  const category = await prisma.category.findFirst({
+    where: {
+      id: categoryId,
+      profileId,
+    },
+  });
+
+  if (!category) {
+    throw new Error("Category not found for this profile.");
+  }
+
+  await prisma.category.delete({
+    where: {
+      id: category.id,
+    },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+}
+
 export async function deleteTransaction(
   profileId: string,
   transactionId: string,

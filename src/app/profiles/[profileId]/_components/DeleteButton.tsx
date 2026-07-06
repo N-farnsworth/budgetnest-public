@@ -2,14 +2,18 @@
 
 type DeleteButtonProps = {
   action: () => void | Promise<void>;
+  confirmMessage?: string;
 };
 
-export function DeleteButton({ action }: DeleteButtonProps) {
+export function DeleteButton({
+  action,
+  confirmMessage = "Delete this item? This cannot be undone.",
+}: DeleteButtonProps) {
   return (
     <button
       type="button"
       onClick={() => {
-        if (window.confirm("Delete this transaction? This cannot be undone.")) {
+        if (window.confirm(confirmMessage)) {
           action();
         }
       }}
