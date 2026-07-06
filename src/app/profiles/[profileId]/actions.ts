@@ -18,6 +18,34 @@ function parseDollarAmountToCents(value: string) {
   return dollars * 100 + cents;
 }
 
+function parseMonthNumber(value: FormDataEntryValue | null) {
+  if (typeof value !== "string") {
+    throw new Error("Month is required.");
+  }
+
+  const month = Number.parseInt(value, 10);
+
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new Error("Month must be between 1 and 12.");
+  }
+
+  return month;
+}
+
+function parseYearNumber(value: FormDataEntryValue | null) {
+  if (typeof value !== "string") {
+    throw new Error("Year is required.");
+  }
+
+  const year = Number.parseInt(value, 10);
+
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+    throw new Error("Year must be valid.");
+  }
+
+  return year;
+}
+
 export async function createCategory(profileId: string, formData: FormData) {
   const rawName = formData.get("name");
   const rawGroupName = formData.get("groupName");
@@ -152,6 +180,69 @@ export async function createTransaction(profileId: string, formData: FormData) {
       payee,
       notes,
       amountCents,
+    },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  redirect(`/profiles/${profileId}`);
+}
+
+export async function setCategoryPlan(
+  profileId: string,
+  categoryId: string,
+  formData: FormData,
+) {
+  const rawPlanned = formData.get("planned");
+  const year = parseYearNumber(formData.get("year"));
+  const month = parseMonthNumber(formData.get("month"));
+
+  if (typeof rawPlanned !== "string") {
+    throw new Error("Planned amount is required.");
+  }
+
+  const plannedCents = parseDollarAmountToCents(rawPlanned);
+
+  const category = await prisma.category.findFirst({
+    where: {
+      id: categoryId,
+      profileId,
+    },
+  });
+
+  if (!category) {
+    throw new Error("Category not found for this profile.");
+  }
+
+  const budgetMonth = await prisma.budgetMonth.upsert({
+    where: {
+      profileId_year_month: {
+        profileId,
+        year,
+        month,
+      },
+    },
+    update: {},
+    create: {
+      profileId,
+      year,
+      month,
+    },
+  });
+
+  await prisma.budgetLine.upsert({
+    where: {
+      budgetMonthId_categoryId: {
+        budgetMonthId: budgetMonth.id,
+        categoryId,
+      },
+    },
+    update: {
+      plannedCents,
+    },
+    create: {
+      budgetMonthId: budgetMonth.id,
+      categoryId,
+      plannedCents,
     },
   });
 

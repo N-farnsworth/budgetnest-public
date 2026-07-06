@@ -7,6 +7,7 @@ import { TransactionForm } from "./_components/TransactionForm";
 import { CategoryForm } from "./_components/CategoryForm";
 import { TransactionList } from "./_components/TransactionList";
 import { CategoryList } from "./_components/CategoryList";
+import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,11 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const { profileId } = await params;
 
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+
+  const monthStart = new Date(currentYear, currentMonth - 1, 1);
+  const nextMonthStart = new Date(currentYear, currentMonth, 1);
 
   const profile = await prisma.profile.findUnique({
     where: {
@@ -32,6 +36,16 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       categories: {
         orderBy: {
           createdAt: "asc",
+        },
+        include: {
+          budgetLines: {
+            where: {
+              budgetMonth: {
+                year: currentYear,
+                month: currentMonth,
+              },
+            },
+          },
         },
       },
       transactions: {
@@ -93,6 +107,14 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           </div>
 
           <div className="space-y-6">
+            <CurrentMonthPlan
+              profileId={profile.id}
+              currentYear={currentYear}
+              currentMonth={currentMonth}
+              categories={profile.categories}
+              transactionsThisMonth={transactionsThisMonth}
+            />
+
             <TransactionList transactions={profile.transactions} />
 
             <CategoryList categories={profile.categories} />
