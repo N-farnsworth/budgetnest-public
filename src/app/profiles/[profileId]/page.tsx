@@ -53,6 +53,9 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
         },
       },
       transactions: {
+        where: {
+          date: { gte: monthStart, lt: nextMonthStart },
+        },
         orderBy: {
           date: "desc",
         },

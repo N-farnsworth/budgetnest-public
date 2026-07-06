@@ -74,6 +74,10 @@ export async function createTransaction(profileId: string, formData: FormData) {
     throw new Error("Transaction date is required.");
   }
 
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    throw new Error("Date must be YYYY-MM-DD format.");
+  }
+
   if (typeof rawPayee !== "string") {
     throw new Error("Payee is required.");
   }
@@ -136,7 +140,7 @@ export async function createTransaction(profileId: string, formData: FormData) {
     data: {
       profileId,
       categoryId,
-      date: new Date(`${rawDate}T12:00:00`),
+      date: new Date(`${rawDate}T00:00:00Z`),
       payee,
       notes,
       amountCents,
@@ -173,37 +177,39 @@ export async function setCategoryPlan(
     throw new Error("Category not found for this profile.");
   }
 
-  const budgetMonth = await prisma.budgetMonth.upsert({
-    where: {
-      profileId_year_month: {
+  await prisma.$transaction(async (tx) => {
+    const budgetMonth = await tx.budgetMonth.upsert({
+      where: {
+        profileId_year_month: {
+          profileId,
+          year,
+          month,
+        },
+      },
+      update: {},
+      create: {
         profileId,
         year,
         month,
       },
-    },
-    update: {},
-    create: {
-      profileId,
-      year,
-      month,
-    },
-  });
+    });
 
-  await prisma.budgetLine.upsert({
-    where: {
-      budgetMonthId_categoryId: {
+    await tx.budgetLine.upsert({
+      where: {
+        budgetMonthId_categoryId: {
+          budgetMonthId: budgetMonth.id,
+          categoryId,
+        },
+      },
+      update: {
+        plannedCents,
+      },
+      create: {
         budgetMonthId: budgetMonth.id,
         categoryId,
+        plannedCents,
       },
-    },
-    update: {
-      plannedCents,
-    },
-    create: {
-      budgetMonthId: budgetMonth.id,
-      categoryId,
-      plannedCents,
-    },
+    });
   });
 
   revalidatePath(`/profiles/${profileId}`);
@@ -232,5 +238,4 @@ export async function deleteTransaction(
   });
 
   revalidatePath(`/profiles/${profileId}`);
-  redirect(`/profiles/${profileId}`);
 }

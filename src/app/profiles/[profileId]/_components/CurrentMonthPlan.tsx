@@ -108,6 +108,8 @@ export function CurrentMonthPlan({
                   <div className="flex gap-2">
                     <input
                       name="planned"
+                      required
+                      inputMode="decimal"
                       defaultValue={formatAmountForInput(plannedCents)}
                       className="min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right text-sm text-white outline-none transition focus:border-emerald-400"
                     />

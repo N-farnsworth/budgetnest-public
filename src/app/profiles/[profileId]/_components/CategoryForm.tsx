@@ -17,6 +17,8 @@ export function CategoryForm({ action }: CategoryFormProps) {
       <div className="mt-5 space-y-3">
         <input
           name="name"
+          required
+          maxLength={40}
           placeholder="Category name"
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400"
         />

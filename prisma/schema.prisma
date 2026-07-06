@@ -80,7 +80,6 @@ model BudgetMonth {
   lines   BudgetLine[]
 
   @@unique([profileId, year, month])
-  @@index([profileId, year, month])
 }
 
 model BudgetLine {

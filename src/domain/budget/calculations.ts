@@ -5,17 +5,17 @@ export type BudgetCalculationCategory = {
 };
 
 export type BudgetCalculationTransaction = {
-  date: Date;
+  date: Date | string;
   amountCents: number;
   categoryId: string | null;
 };
 
 export function getCurrentBudgetMonth(now = new Date()) {
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getUTCFullYear();
+  const currentMonth = now.getUTCMonth() + 1;
 
-  const monthStart = new Date(currentYear, currentMonth - 1, 1);
-  const nextMonthStart = new Date(currentYear, currentMonth, 1);
+  const monthStart = new Date(Date.UTC(currentYear, currentMonth - 1, 1));
+  const nextMonthStart = new Date(Date.UTC(currentYear, currentMonth, 1));
 
   return {
     currentYear,
@@ -44,10 +44,10 @@ export function calculateBudgetSummary<
   monthStart,
   nextMonthStart,
 }: CalculateBudgetSummaryInput<TTransaction, TCategory>) {
-  const transactionsThisMonth = transactions.filter(
-    (transaction) =>
-      transaction.date >= monthStart && transaction.date < nextMonthStart,
-  );
+  const transactionsThisMonth = transactions.filter((transaction) => {
+    const t = new Date(transaction.date).getTime();
+    return t >= monthStart.getTime() && t < nextMonthStart.getTime();
+  });
 
   const spentThisMonthCents = transactionsThisMonth
     .filter((transaction) => transaction.amountCents < 0)

@@ -1,5 +1,6 @@
 import { formatDate } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
+import { DeleteButton } from "./DeleteButton";
 
 type TransactionListItem = {
   id: string;
@@ -73,14 +74,11 @@ export function TransactionList({
                 {formatCents(transaction.amountCents)}
               </p>
 
-              <form action={deleteAction.bind(null, transaction.id)}>
-                <button
-                  type="submit"
-                  className="rounded-lg border border-rose-400/40 px-3 py-2 text-sm font-medium text-rose-300 transition hover:border-rose-300 hover:bg-rose-400/10"
-                >
-                  Delete
-                </button>
-              </form>
+              <div className="text-right">
+                <DeleteButton
+                  action={deleteAction.bind(null, transaction.id)}
+                />
+              </div>
             </div>
           ))}
         </div>
