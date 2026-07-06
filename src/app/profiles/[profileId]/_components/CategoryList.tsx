@@ -1,6 +1,5 @@
-"use client";
-
-import { DeleteButton } from "./DeleteButton";
+import { ActionResult } from "@/lib/action-result";
+import { CategoryRow } from "./CategoryRow";
 
 type CategoryListItem = {
   id: string;
@@ -11,9 +10,18 @@ type CategoryListItem = {
 type CategoryListProps = {
   categories: CategoryListItem[];
   deleteAction: (categoryId: string) => void | Promise<void>;
+  renameAction: (
+    categoryId: string,
+    prevState: ActionResult,
+    formData: FormData,
+  ) => Promise<ActionResult>;
 };
 
-export function CategoryList({ categories, deleteAction }: CategoryListProps) {
+export function CategoryList({
+  categories,
+  deleteAction,
+  renameAction,
+}: CategoryListProps) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
       <h2 className="text-xl font-semibold">Categories</h2>
@@ -26,23 +34,12 @@ export function CategoryList({ categories, deleteAction }: CategoryListProps) {
       ) : (
         <div className="mt-5 space-y-3">
           {categories.map((category) => (
-            <div
+            <CategoryRow
               key={category.id}
-              className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4"
-            >
-              <div>
-                <p className="font-medium">{category.name}</p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {category.groupName ?? "Uncategorized group"}
-                </p>
-              </div>
-
-              <DeleteButton
-                action={deleteAction.bind(null, category.id)}
-                confirmMessage={`Delete "${category.name}"? Transactions using this category will become uncategorized. Budget plan amounts for this category will be removed.`}
-              />
-            </div>
+              category={category}
+              renameAction={renameAction.bind(null, category.id)}
+              deleteAction={deleteAction.bind(null, category.id)}
+            />
           ))}
         </div>
       )}

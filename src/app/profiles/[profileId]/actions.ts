@@ -244,6 +244,64 @@ export async function setCategoryPlan(
   redirect(`/profiles/${profileId}`);
 }
 
+export async function renameCategory(
+  profileId: string,
+  categoryId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawName = formData.get("name");
+
+  if (typeof rawName !== "string") {
+    return { success: false, error: "Category name is required." };
+  }
+
+  const name = rawName.trim();
+
+  if (name.length === 0) {
+    return { success: false, error: "Category name cannot be empty." };
+  }
+
+  if (name.length > 40) {
+    return { success: false, error: "Category name must be 40 characters or fewer." };
+  }
+
+  const category = await prisma.category.findFirst({
+    where: {
+      id: categoryId,
+      profileId,
+    },
+  });
+
+  if (!category) {
+    return { success: false, error: "Category not found for this profile." };
+  }
+
+  if (category.name === name) {
+    return { success: true };
+  }
+
+  const existing = await prisma.category.findFirst({
+    where: {
+      profileId,
+      name,
+      id: { not: categoryId },
+    },
+  });
+
+  if (existing) {
+    return { success: false, error: `A category named "${name}" already exists.` };
+  }
+
+  await prisma.category.update({
+    where: { id: category.id },
+    data: { name },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  return { success: true };
+}
+
 export async function deleteCategory(
   profileId: string,
   categoryId: string,
