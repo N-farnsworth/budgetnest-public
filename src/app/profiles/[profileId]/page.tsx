@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { renameProfile } from "@/app/actions";
+import { renameProfile, deleteProfile } from "@/app/actions";
 import {
   createCategory,
   createTransaction,
@@ -91,6 +91,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
   const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
   const renameProfileAction = renameProfile.bind(null, profile.id);
+  const deleteProfileAction = deleteProfile.bind(null, profile.id);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -144,6 +145,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
             <ProfileSettings
               profileName={profile.name}
               renameAction={renameProfileAction}
+              deleteAction={deleteProfileAction}
             />
           </div>
         </div>

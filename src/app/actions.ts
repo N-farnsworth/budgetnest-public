@@ -113,3 +113,20 @@ export async function renameProfile(
   revalidatePath("/");
   return { success: true };
 }
+
+export async function deleteProfile(profileId: string) {
+  const profile = await prisma.profile.findUnique({
+    where: { id: profileId },
+  });
+
+  if (!profile) {
+    throw new Error("Profile not found.");
+  }
+
+  await prisma.profile.delete({
+    where: { id: profileId },
+  });
+
+  revalidatePath("/");
+  redirect("/");
+}

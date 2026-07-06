@@ -7,11 +7,16 @@ import { ActionResult } from "@/lib/action-result";
 type ProfileSettingsProps = {
   profileName: string;
   renameAction: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
+  deleteAction: () => void | Promise<void>;
 };
 
 const initialState: ActionResult = { success: true };
 
-export function ProfileSettings({ profileName, renameAction }: ProfileSettingsProps) {
+export function ProfileSettings({
+  profileName,
+  renameAction,
+  deleteAction,
+}: ProfileSettingsProps) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, isPending] = useActionState(
     async (prevState: ActionResult, formData: FormData) => {
@@ -79,6 +84,35 @@ export function ProfileSettings({ profileName, renameAction }: ProfileSettingsPr
             </button>
           </div>
         )}
+      </div>
+
+      <div className="mt-6 border-t border-slate-800 pt-6">
+        <p className="text-sm text-slate-400">Danger zone</p>
+
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-rose-400/30 bg-rose-400/5 p-4">
+          <div>
+            <p className="font-medium text-rose-300">Delete this profile</p>
+            <p className="mt-1 text-sm text-slate-400">
+              All transactions, categories, and budget plans will be permanently deleted.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Delete "${profileName}" and ALL its data? This includes all transactions, categories, and budget plans. This cannot be undone.`,
+                )
+              ) {
+                deleteAction();
+              }
+            }}
+            className="rounded-lg border border-rose-400 bg-rose-400/10 px-4 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-400/20"
+          >
+            Delete Profile
+          </button>
+        </div>
       </div>
     </div>
   );
