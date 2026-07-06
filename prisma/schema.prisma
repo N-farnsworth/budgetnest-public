@@ -29,6 +29,7 @@ model Profile {
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
   categories Category[]
   transactions Transaction[]
+  budgetMonths BudgetMonth[]
 
   @@unique([householdId, name])
 }
@@ -43,6 +44,7 @@ model Category {
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   transactions Transaction[]
+  budgetLines BudgetLine[]
 
   @@unique([profileId, name])
 }
@@ -63,5 +65,35 @@ model Transaction {
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   @@index([profileId, date])
+  @@index([categoryId])
+}
+
+model BudgetMonth {
+  id        String   @id @default(cuid())
+  profileId String
+  year      Int
+  month     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  lines   BudgetLine[]
+
+  @@unique([profileId, year, month])
+  @@index([profileId, year, month])
+}
+
+model BudgetLine {
+  id            String   @id @default(cuid())
+  budgetMonthId String
+  categoryId    String
+  plannedCents  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  budgetMonth BudgetMonth @relation(fields: [budgetMonthId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetMonthId, categoryId])
   @@index([categoryId])
 }
