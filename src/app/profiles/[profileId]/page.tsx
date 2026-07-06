@@ -5,6 +5,7 @@ import {
   createTransaction,
   deleteCategory,
   deleteTransaction,
+  editTransaction,
   renameCategory,
   setCategoryPlan,
 } from "./actions";
@@ -84,6 +85,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const createCategoryForProfile = createCategory.bind(null, profile.id);
   const deleteCategoryForProfile = deleteCategory.bind(null, profile.id);
   const renameCategoryForProfile = renameCategory.bind(null, profile.id);
+  const editTransactionForProfile = editTransaction.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
   const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
 
@@ -125,6 +127,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
             <TransactionList
               transactions={profile.transactions}
+              categories={profile.categories}
+              editAction={editTransactionForProfile}
               deleteAction={deleteTransactionForProfile}
             />
 

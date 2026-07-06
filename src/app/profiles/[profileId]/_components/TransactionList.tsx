@@ -1,6 +1,10 @@
-import { formatDate } from "@/lib/dates";
-import { formatCents } from "@/lib/money";
-import { DeleteButton } from "./DeleteButton";
+import { ActionResult } from "@/lib/action-result";
+import { TransactionRow } from "./TransactionRow";
+
+type CategoryOption = {
+  id: string;
+  name: string;
+};
 
 type TransactionListItem = {
   id: string;
@@ -8,6 +12,7 @@ type TransactionListItem = {
   date: Date;
   notes: string | null;
   amountCents: number;
+  categoryId: string | null;
   category: {
     name: string;
   } | null;
@@ -15,11 +20,19 @@ type TransactionListItem = {
 
 type TransactionListProps = {
   transactions: TransactionListItem[];
+  categories: CategoryOption[];
+  editAction: (
+    transactionId: string,
+    prevState: ActionResult,
+    formData: FormData,
+  ) => Promise<ActionResult>;
   deleteAction: (transactionId: string) => void | Promise<void>;
 };
 
 export function TransactionList({
   transactions,
+  categories,
+  editAction,
   deleteAction,
 }: TransactionListProps) {
   return (
@@ -33,7 +46,7 @@ export function TransactionList({
         </p>
       ) : (
         <div className="mt-5 overflow-hidden rounded-xl border border-slate-800">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_5rem] gap-4 bg-slate-950 px-4 py-3 text-sm font-medium text-slate-400">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_auto] gap-4 bg-slate-950 px-4 py-3 text-sm font-medium text-slate-400">
             <p>Payee</p>
             <p>Category</p>
             <p className="text-right">Amount</p>
@@ -41,45 +54,13 @@ export function TransactionList({
           </div>
 
           {transactions.map((transaction) => (
-            <div
+            <TransactionRow
               key={transaction.id}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_5rem] items-center gap-4 border-t border-slate-800 px-4 py-4"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-medium">{transaction.payee}</p>
-                <p className="mt-1 text-sm text-slate-500">
-                  {formatDate(transaction.date)}
-                </p>
-              </div>
-
-              <div className="min-w-0">
-                <p className="truncate text-sm text-slate-300">
-                  {transaction.category?.name ?? "Uncategorized"}
-                </p>
-
-                {transaction.notes ? (
-                  <p className="mt-1 truncate text-sm text-slate-500">
-                    {transaction.notes}
-                  </p>
-                ) : null}
-              </div>
-
-              <p
-                className={
-                  transaction.amountCents < 0
-                    ? "text-right font-semibold text-rose-300"
-                    : "text-right font-semibold text-emerald-300"
-                }
-              >
-                {formatCents(transaction.amountCents)}
-              </p>
-
-              <div className="text-right">
-                <DeleteButton
-                  action={deleteAction.bind(null, transaction.id)}
-                />
-              </div>
-            </div>
+              transaction={transaction}
+              categories={categories}
+              editAction={editAction.bind(null, transaction.id)}
+              deleteAction={deleteAction.bind(null, transaction.id)}
+            />
           ))}
         </div>
       )}

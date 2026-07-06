@@ -326,6 +326,107 @@ export async function deleteCategory(
   revalidatePath(`/profiles/${profileId}`);
 }
 
+export async function editTransaction(
+  profileId: string,
+  transactionId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawDate = formData.get("date");
+  const rawPayee = formData.get("payee");
+  const rawAmount = formData.get("amount");
+  const rawType = formData.get("type");
+  const rawCategoryId = formData.get("categoryId");
+  const rawNotes = formData.get("notes");
+
+  if (typeof rawDate !== "string" || rawDate.trim().length === 0) {
+    return { success: false, error: "Transaction date is required." };
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    return { success: false, error: "Date must be YYYY-MM-DD format." };
+  }
+
+  if (typeof rawPayee !== "string") {
+    return { success: false, error: "Payee is required." };
+  }
+
+  const payee = rawPayee.trim();
+
+  if (payee.length === 0) {
+    return { success: false, error: "Payee cannot be empty." };
+  }
+
+  if (payee.length > 80) {
+    return { success: false, error: "Payee must be 80 characters or fewer." };
+  }
+
+  if (typeof rawAmount !== "string") {
+    return { success: false, error: "Amount is required." };
+  }
+
+  if (rawType !== "outflow" && rawType !== "inflow") {
+    return { success: false, error: "Transaction type must be outflow or inflow." };
+  }
+
+  let cents: number;
+  try {
+    cents = parseDollarAmountToCents(rawAmount);
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Invalid amount." };
+  }
+
+  const amountCents = rawType === "outflow" ? -cents : cents;
+
+  const categoryId =
+    typeof rawCategoryId === "string" && rawCategoryId.trim().length > 0
+      ? rawCategoryId
+      : null;
+
+  const notes =
+    typeof rawNotes === "string" && rawNotes.trim().length > 0
+      ? rawNotes.trim()
+      : null;
+
+  const transaction = await prisma.transaction.findFirst({
+    where: {
+      id: transactionId,
+      profileId,
+    },
+  });
+
+  if (!transaction) {
+    return { success: false, error: "Transaction not found for this profile." };
+  }
+
+  if (categoryId) {
+    const category = await prisma.category.findFirst({
+      where: {
+        id: categoryId,
+        profileId,
+      },
+    });
+
+    if (!category) {
+      return { success: false, error: "Category not found for this profile." };
+    }
+  }
+
+  await prisma.transaction.update({
+    where: { id: transaction.id },
+    data: {
+      date: new Date(`${rawDate}T00:00:00Z`),
+      payee,
+      notes,
+      amountCents,
+      categoryId,
+    },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  return { success: true };
+}
+
 export async function deleteTransaction(
   profileId: string,
   transactionId: string,
