@@ -3,48 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-
-function parseDollarAmountToCents(value: string) {
-  const trimmed = value.trim();
-
-  if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
-    throw new Error("Amount must look like 12, 12.3, or 12.34.");
-  }
-
-  const [dollarsPart, centsPart = ""] = trimmed.split(".");
-  const dollars = Number.parseInt(dollarsPart, 10);
-  const cents = Number.parseInt(centsPart.padEnd(2, "0"), 10);
-
-  return dollars * 100 + cents;
-}
-
-function parseMonthNumber(value: FormDataEntryValue | null) {
-  if (typeof value !== "string") {
-    throw new Error("Month is required.");
-  }
-
-  const month = Number.parseInt(value, 10);
-
-  if (!Number.isInteger(month) || month < 1 || month > 12) {
-    throw new Error("Month must be between 1 and 12.");
-  }
-
-  return month;
-}
-
-function parseYearNumber(value: FormDataEntryValue | null) {
-  if (typeof value !== "string") {
-    throw new Error("Year is required.");
-  }
-
-  const year = Number.parseInt(value, 10);
-
-  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
-    throw new Error("Year must be valid.");
-  }
-
-  return year;
-}
+import { parseMonthNumber, parseYearNumber } from "@/lib/form-parsing";
+import { parseDollarAmountToCents } from "@/lib/money";
 
 export async function createCategory(profileId: string, formData: FormData) {
   const rawName = formData.get("name");
