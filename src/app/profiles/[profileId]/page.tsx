@@ -94,7 +94,10 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       recurringTransactions: {
         where: { active: true },
         orderBy: { dayOfMonth: "asc" },
-        include: { category: true },
+        include: {
+          category: true,
+          _count: { select: { transactions: true } },
+        },
       },
     },
   });
@@ -109,6 +112,14 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     monthStart,
     nextMonthStart,
   });
+
+  const existingGroups = [
+    ...new Set(
+      profile.categories
+        .map((c) => c.groupName)
+        .filter((g): g is string => g !== null)
+    ),
+  ];
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
@@ -163,6 +174,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             <CategoryForm
               year={currentYear}
               month={currentMonth}
+              existingGroups={existingGroups}
               action={createCategoryForProfile}
             />
 
@@ -192,7 +204,10 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             />
 
             <RecurringList
-              items={profile.recurringTransactions}
+              items={profile.recurringTransactions.map((r) => ({
+                ...r,
+                generatedCount: r._count.transactions,
+              }))}
               deleteAction={deleteRecurringForProfile}
             />
 

@@ -1,18 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { useActionState } from "react";
 import { ActionResult } from "@/lib/action-result";
 
 type CategoryFormProps = {
   year: number;
   month: number;
+  existingGroups: string[];
   action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
 };
 
 const initialState: ActionResult = { success: true };
 
-export function CategoryForm({ year, month, action }: CategoryFormProps) {
+export function CategoryForm({ year, month, existingGroups, action }: CategoryFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const [groupSelection, setGroupSelection] = useState("");
 
   return (
     <form
@@ -43,11 +46,29 @@ export function CategoryForm({ year, month, action }: CategoryFormProps) {
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400"
         />
 
-        <input
-          name="groupName"
-          placeholder="Group, like Monthly Bills"
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400"
-        />
+        <select
+          value={groupSelection}
+          onChange={(e) => setGroupSelection(e.target.value)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-emerald-400"
+        >
+          <option value="">No group</option>
+          {existingGroups.map((group) => (
+            <option key={group} value={group}>
+              {group}
+            </option>
+          ))}
+          <option value="__new__">+ New group...</option>
+        </select>
+
+        {groupSelection === "__new__" ? (
+          <input
+            name="groupName"
+            placeholder="New group name"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400"
+          />
+        ) : (
+          <input type="hidden" name="groupName" value={groupSelection} />
+        )}
 
         <button
           type="submit"

@@ -553,6 +553,7 @@ export async function createRecurring(
 export async function deleteRecurring(
   profileId: string,
   recurringId: string,
+  deleteGenerated: boolean,
 ) {
   const recurring = await prisma.recurringTransaction.findFirst({
     where: { id: recurringId, profileId },
@@ -560,6 +561,12 @@ export async function deleteRecurring(
 
   if (!recurring) {
     throw new Error("Recurring transaction not found.");
+  }
+
+  if (deleteGenerated) {
+    await prisma.transaction.deleteMany({
+      where: { recurringTransactionId: recurring.id, profileId },
+    });
   }
 
   await prisma.recurringTransaction.delete({

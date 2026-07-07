@@ -1,6 +1,6 @@
 "use client";
 
-import { formatAmountForInput, formatCents } from "@/lib/money";
+import { useState } from "react";
 import { ActionResult } from "@/lib/action-result";
 import { PlanRow } from "./PlanRow";
 
@@ -31,6 +31,38 @@ type CurrentMonthPlanProps = {
   ) => Promise<ActionResult>;
 };
 
+type GroupData = {
+  name: string;
+  categories: PlanCategory[];
+};
+
+function groupCategories(categories: PlanCategory[]): GroupData[] {
+  const groups = new Map<string, PlanCategory[]>();
+
+  for (const cat of categories) {
+    const key = cat.groupName ?? "__ungrouped__";
+    const existing = groups.get(key) ?? [];
+    existing.push(cat);
+    groups.set(key, existing);
+  }
+
+  const result: GroupData[] = [];
+
+  // Named groups first, then ungrouped
+  for (const [key, cats] of groups) {
+    if (key !== "__ungrouped__") {
+      result.push({ name: key, categories: cats });
+    }
+  }
+
+  const ungrouped = groups.get("__ungrouped__");
+  if (ungrouped) {
+    result.push({ name: "Uncategorized", categories: ungrouped });
+  }
+
+  return result;
+}
+
 export function CurrentMonthPlan({
   currentYear,
   currentMonth,
@@ -38,6 +70,8 @@ export function CurrentMonthPlan({
   transactionsThisMonth,
   setCategoryPlanAction,
 }: CurrentMonthPlanProps) {
+  const groups = groupCategories(categories);
+
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
       <h2 className="text-xl font-semibold">Current month plan</h2>
@@ -47,8 +81,60 @@ export function CurrentMonthPlan({
           Add categories first. Then you can plan dollars for each category.
         </p>
       ) : (
-        <div className="mt-5 overflow-hidden rounded-xl border border-slate-800">
-          <div className="grid grid-cols-[1.2fr_auto_auto_auto_140px] gap-4 bg-slate-950 px-4 py-3 text-sm font-medium text-slate-400">
+        <div className="mt-5 space-y-4">
+          {groups.map((group) => (
+            <PlanGroup
+              key={group.name}
+              group={group}
+              currentYear={currentYear}
+              currentMonth={currentMonth}
+              transactionsThisMonth={transactionsThisMonth}
+              setCategoryPlanAction={setCategoryPlanAction}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PlanGroup({
+  group,
+  currentYear,
+  currentMonth,
+  transactionsThisMonth,
+  setCategoryPlanAction,
+}: {
+  group: GroupData;
+  currentYear: number;
+  currentMonth: number;
+  transactionsThisMonth: PlanTransaction[];
+  setCategoryPlanAction: (
+    categoryId: string,
+    prevState: ActionResult,
+    formData: FormData,
+  ) => Promise<ActionResult>;
+}) {
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-800">
+      <button
+        type="button"
+        onClick={() => setCollapsed(!collapsed)}
+        className="flex w-full items-center justify-between bg-slate-950 px-4 py-3 text-left"
+      >
+        <span className="text-sm font-semibold text-slate-200">
+          {group.name}
+        </span>
+        <span className="text-xs text-slate-500">
+          {collapsed ? "▸" : "▾"} {group.categories.length}
+        </span>
+      </button>
+
+      {!collapsed && (
+        <>
+          <div className="grid grid-cols-[1.2fr_auto_auto_auto_140px] gap-4 border-t border-slate-800 bg-slate-950/50 px-4 py-2 text-xs font-medium text-slate-500">
             <p>Category</p>
             <p className="text-right">Planned</p>
             <p className="text-right">Spent</p>
@@ -56,7 +142,7 @@ export function CurrentMonthPlan({
             <p className="text-right">Update</p>
           </div>
 
-          {categories.map((category) => {
+          {group.categories.map((category) => {
             const plannedCents = category.budgetLines[0]?.plannedCents ?? 0;
 
             const spentCents = transactionsThisMonth
@@ -86,7 +172,7 @@ export function CurrentMonthPlan({
               />
             );
           })}
-        </div>
+        </>
       )}
     </div>
   );
