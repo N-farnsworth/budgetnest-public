@@ -17,9 +17,13 @@ import { CategoryForm } from "./_components/CategoryForm";
 import { TransactionList } from "./_components/TransactionList";
 import { CategoryList } from "./_components/CategoryList";
 import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
+import { PlaidLinkButton } from "./_components/PlaidLinkButton";
+import { SyncButton } from "./_components/SyncButton";
 import { ProfileSettings } from "./_components/ProfileSettings";
+import { MonthNavigator } from "./_components/MonthNavigator";
 import {
   calculateBudgetSummary,
+  getBudgetMonth,
   getCurrentBudgetMonth,
 } from "@/domain/budget/calculations";
 
@@ -29,13 +33,22 @@ type ProfilePageProps = {
   params: Promise<{
     profileId: string;
   }>;
+  searchParams: Promise<{
+    year?: string;
+    month?: string;
+  }>;
 };
 
-export default async function ProfilePage({ params }: ProfilePageProps) {
+export default async function ProfilePage({ params, searchParams }: ProfilePageProps) {
   const { profileId } = await params;
+  const sp = await searchParams;
 
-  const { currentYear, currentMonth, monthStart, nextMonthStart } =
-    getCurrentBudgetMonth();
+  const now = getCurrentBudgetMonth();
+  const selectedYear = sp.year ? parseInt(sp.year, 10) : now.currentYear;
+  const selectedMonth = sp.month ? parseInt(sp.month, 10) : now.currentMonth;
+
+  const { year: currentYear, month: currentMonth, monthStart, nextMonthStart } =
+    getBudgetMonth(selectedYear, selectedMonth);
 
   const profile = await prisma.profile.findUnique({
     where: {
@@ -43,6 +56,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     },
     include: {
       household: true,
+      plaidItems: { select: { id: true } },
       categories: {
         orderBy: {
           createdAt: "asc",
@@ -100,6 +114,18 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           householdName={profile.household.name}
           profileName={profile.name}
         />
+
+        <div className="mt-6 flex items-center gap-4">
+          <PlaidLinkButton profileId={profile.id} />
+          <SyncButton
+            profileId={profile.id}
+            hasLinkedAccounts={profile.plaidItems.length > 0}
+          />
+        </div>
+
+        <div className="mt-8">
+          <MonthNavigator year={currentYear} month={currentMonth} />
+        </div>
 
         <SummaryCards
           incomeThisMonthCents={budgetSummary.incomeThisMonthCents}

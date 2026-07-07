@@ -25,6 +25,13 @@ export function getCurrentBudgetMonth(now = new Date()) {
   };
 }
 
+export function getBudgetMonth(year: number, month: number) {
+  const monthStart = new Date(Date.UTC(year, month - 1, 1));
+  const nextMonthStart = new Date(Date.UTC(year, month, 1));
+
+  return { year, month, monthStart, nextMonthStart };
+}
+
 type CalculateBudgetSummaryInput<
   TTransaction extends BudgetCalculationTransaction,
   TCategory extends BudgetCalculationCategory,

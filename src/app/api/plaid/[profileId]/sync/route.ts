@@ -1,0 +1,103 @@
+import { NextResponse } from "next/server";
+import { plaidClient } from "@/lib/plaid";
+import { prisma } from "@/lib/prisma";
+import type { Transaction as PlaidTransaction, RemovedTransaction } from "plaid";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ profileId: string }> }
+) {
+  const { profileId } = await params;
+
+  const plaidItems = await prisma.plaidItem.findMany({
+    where: { profileId },
+  });
+
+  if (plaidItems.length === 0) {
+    return NextResponse.json(
+      { error: "No linked accounts" },
+      { status: 400 }
+    );
+  }
+
+  let totalAdded = 0;
+  let totalModified = 0;
+  let totalRemoved = 0;
+
+  for (const item of plaidItems) {
+    let cursor = item.cursor;
+    let hasMore = true;
+
+    while (hasMore) {
+      const response = await plaidClient.transactionsSync({
+        access_token: item.accessToken,
+        cursor: cursor ?? undefined,
+      });
+
+      const { added, modified, removed, next_cursor, has_more } =
+        response.data;
+
+      for (const txn of added) {
+        await upsertTransaction(profileId, txn);
+      }
+      totalAdded += added.length;
+
+      for (const txn of modified) {
+        await upsertTransaction(profileId, txn);
+      }
+      totalModified += modified.length;
+
+      for (const txn of removed) {
+        await removeTransaction(txn);
+      }
+      totalRemoved += removed.length;
+
+      cursor = next_cursor;
+      hasMore = has_more;
+    }
+
+    await prisma.plaidItem.update({
+      where: { id: item.id },
+      data: { cursor },
+    });
+  }
+
+  return NextResponse.json({
+    success: true,
+    added: totalAdded,
+    modified: totalModified,
+    removed: totalRemoved,
+  });
+}
+
+async function upsertTransaction(profileId: string, txn: PlaidTransaction) {
+  const amountCents = Math.round(-txn.amount * 100);
+
+  await prisma.transaction.upsert({
+    where: { plaidTransactionId: txn.transaction_id },
+    create: {
+      profileId,
+      plaidTransactionId: txn.transaction_id,
+      plaidAccountId: txn.account_id,
+      date: new Date(txn.date),
+      payee: txn.merchant_name ?? txn.name,
+      amountCents,
+      pending: txn.pending,
+      source: "plaid",
+    },
+    update: {
+      date: new Date(txn.date),
+      payee: txn.merchant_name ?? txn.name,
+      amountCents,
+      pending: txn.pending,
+    },
+  });
+}
+
+async function removeTransaction(txn: RemovedTransaction) {
+  if (!txn.transaction_id) return;
+
+  await prisma.transaction.deleteMany({
+    where: { plaidTransactionId: txn.transaction_id },
+  });
+}

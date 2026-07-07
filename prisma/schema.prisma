@@ -30,6 +30,7 @@ model Profile {
   categories Category[]
   transactions Transaction[]
   budgetMonths BudgetMonth[]
+  plaidItems PlaidItem[]
 
   @@unique([householdId, name])
 }
@@ -51,15 +52,19 @@ model Category {
 
 
 model Transaction {
-  id          String   @id @default(cuid())
-  profileId   String
-  categoryId  String?
-  date        DateTime
-  payee       String
-  notes       String?
-  amountCents Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  profileId          String
+  categoryId         String?
+  date               DateTime
+  payee              String
+  notes              String?
+  amountCents        Int
+  source             String   @default("manual")
+  plaidTransactionId String?  @unique
+  plaidAccountId     String?
+  pending            Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   profile  Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -95,4 +100,20 @@ model BudgetLine {
 
   @@unique([budgetMonthId, categoryId])
   @@index([categoryId])
+}
+
+model PlaidItem {
+  id              String   @id @default(cuid())
+  profileId       String
+  accessToken     String
+  itemId          String   @unique
+  institutionId   String?
+  institutionName String?
+  cursor          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
 }
