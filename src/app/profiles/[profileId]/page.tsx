@@ -122,7 +122,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             profileId={profile.id}
             hasLinkedAccounts={profile.plaidItems.length > 0}
           />
-          <ConnectedBanks plaidItems={profile.plaidItems} />
+          <ConnectedBanks profileId={profile.id} plaidItems={profile.plaidItems} />
         </div>
 
         <div className="mt-8">
