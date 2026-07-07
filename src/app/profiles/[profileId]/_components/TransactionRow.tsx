@@ -21,6 +21,7 @@ type TransactionRowProps = {
     amountCents: number;
     categoryId: string | null;
     category: { name: string } | null;
+    pending: boolean;
   };
   categories: CategoryOption[];
   editAction: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
@@ -147,9 +148,16 @@ export function TransactionRow({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_auto] items-center gap-4 border-t border-slate-800 px-4 py-4">
       <div className="min-w-0">
-        <p className="truncate font-medium">{transaction.payee}</p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className={`truncate font-medium ${transaction.pending ? "text-slate-400 italic" : ""}`}>
+          {transaction.payee}
+        </p>
+        <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
           {formatDate(transaction.date)}
+          {transaction.pending && (
+            <span className="rounded-full border border-amber-400/40 px-2 py-0.5 text-xs text-amber-300">
+              Pending
+            </span>
+          )}
         </p>
       </div>
 

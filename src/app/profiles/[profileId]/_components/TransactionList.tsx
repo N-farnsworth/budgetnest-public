@@ -16,6 +16,7 @@ type TransactionListItem = {
   category: {
     name: string;
   } | null;
+  pending: boolean;
 };
 
 type TransactionListProps = {
