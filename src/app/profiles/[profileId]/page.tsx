@@ -17,6 +17,7 @@ import { CategoryForm } from "./_components/CategoryForm";
 import { TransactionList } from "./_components/TransactionList";
 import { CategoryList } from "./_components/CategoryList";
 import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
+import { ConnectedBanks } from "./_components/ConnectedBanks";
 import { PlaidLinkButton } from "./_components/PlaidLinkButton";
 import { SyncButton } from "./_components/SyncButton";
 import { ProfileSettings } from "./_components/ProfileSettings";
@@ -56,7 +57,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     },
     include: {
       household: true,
-      plaidItems: { select: { id: true } },
+      plaidItems: { select: { id: true, institutionName: true } },
       categories: {
         orderBy: {
           createdAt: "asc",
@@ -115,12 +116,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           profileName={profile.name}
         />
 
-        <div className="mt-6 flex items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-4">
           <PlaidLinkButton profileId={profile.id} />
           <SyncButton
             profileId={profile.id}
             hasLinkedAccounts={profile.plaidItems.length > 0}
           />
+          <ConnectedBanks plaidItems={profile.plaidItems} />
         </div>
 
         <div className="mt-8">
