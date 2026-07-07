@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { ActionResult } from "@/lib/action-result";
 import { isRateLimited, recordFailedAttempt, clearAttempts } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
 const DEFAULT_HOUSEHOLD_ID = "default-household";
 
@@ -68,6 +69,7 @@ export async function login(
   const ip = headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
   if (isRateLimited(ip)) {
+    logger.warn({ ip }, "login rate-limited");
     return { success: false, error: "Too many attempts. Try again in 15 minutes." };
   }
 
@@ -89,6 +91,7 @@ export async function login(
 
   if (!valid) {
     recordFailedAttempt(ip);
+    logger.warn({ ip }, "login failed");
     return { success: false, error: "Incorrect password." };
   }
 
