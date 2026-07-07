@@ -10,12 +10,14 @@ type CategoryOption = {
 
 type TransactionFormProps = {
   categories: CategoryOption[];
+  year: number;
+  month: number;
   action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
 };
 
 const initialState: ActionResult = { success: true };
 
-export function TransactionForm({ categories, action }: TransactionFormProps) {
+export function TransactionForm({ categories, year, month, action }: TransactionFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
@@ -34,6 +36,9 @@ export function TransactionForm({ categories, action }: TransactionFormProps) {
           {state.error}
         </p>
       )}
+
+      <input type="hidden" name="_year" value={year} />
+      <input type="hidden" name="_month" value={month} />
 
       <div className="mt-5 space-y-3">
         <input

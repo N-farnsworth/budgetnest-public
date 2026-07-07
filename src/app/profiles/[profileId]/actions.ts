@@ -7,6 +7,14 @@ import { parseMonthNumber, parseYearNumber } from "@/lib/form-parsing";
 import { parseDollarAmountToCents } from "@/lib/money";
 import { ActionResult } from "@/lib/action-result";
 
+function profilePath(profileId: string, formData: FormData) {
+  const year = formData.get("_year");
+  const month = formData.get("_month");
+  const base = `/profiles/${profileId}`;
+  if (year && month) return `${base}?year=${year}&month=${month}`;
+  return base;
+}
+
 export async function createCategory(
   profileId: string,
   _prevState: ActionResult,
@@ -64,7 +72,7 @@ export async function createCategory(
   });
 
   revalidatePath(`/profiles/${profileId}`);
-  redirect(`/profiles/${profileId}`);
+  redirect(profilePath(profileId, formData));
 }
 
 export async function createTransaction(
@@ -163,7 +171,7 @@ export async function createTransaction(
   });
 
   revalidatePath(`/profiles/${profileId}`);
-  redirect(`/profiles/${profileId}`);
+  redirect(profilePath(profileId, formData));
 }
 
 export async function setCategoryPlan(
@@ -241,7 +249,7 @@ export async function setCategoryPlan(
   });
 
   revalidatePath(`/profiles/${profileId}`);
-  redirect(`/profiles/${profileId}`);
+  redirect(profilePath(profileId, formData));
 }
 
 export async function renameCategory(
@@ -422,6 +430,16 @@ export async function editTransaction(
       categoryId,
     },
   });
+
+  if (categoryId && transaction.source === "plaid") {
+    await prisma.categoryRule.upsert({
+      where: {
+        profileId_payee: { profileId, payee: transaction.payee },
+      },
+      create: { profileId, categoryId, payee: transaction.payee },
+      update: { categoryId },
+    });
+  }
 
   revalidatePath(`/profiles/${profileId}`);
   return { success: true };

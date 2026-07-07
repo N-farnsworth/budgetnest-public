@@ -31,6 +31,7 @@ model Profile {
   transactions Transaction[]
   budgetMonths BudgetMonth[]
   plaidItems PlaidItem[]
+  categoryRules CategoryRule[]
 
   @@unique([householdId, name])
 }
@@ -46,6 +47,7 @@ model Category {
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   transactions Transaction[]
   budgetLines BudgetLine[]
+  categoryRules CategoryRule[]
 
   @@unique([profileId, name])
 }
@@ -116,4 +118,19 @@ model PlaidItem {
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@index([profileId])
+}
+
+model CategoryRule {
+  id         String   @id @default(cuid())
+  profileId  String
+  categoryId String
+  payee      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  profile  Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, payee])
+  @@index([categoryId])
 }

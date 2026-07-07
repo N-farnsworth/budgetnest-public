@@ -58,6 +58,8 @@ export function PlanRow({
         <form action={formAction}>
           <input type="hidden" name="year" value={currentYear} />
           <input type="hidden" name="month" value={currentMonth} />
+          <input type="hidden" name="_year" value={currentYear} />
+          <input type="hidden" name="_month" value={currentMonth} />
 
           <div className="flex gap-2">
             <input

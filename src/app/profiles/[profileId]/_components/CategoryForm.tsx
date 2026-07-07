@@ -4,12 +4,14 @@ import { useActionState } from "react";
 import { ActionResult } from "@/lib/action-result";
 
 type CategoryFormProps = {
+  year: number;
+  month: number;
   action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
 };
 
 const initialState: ActionResult = { success: true };
 
-export function CategoryForm({ action }: CategoryFormProps) {
+export function CategoryForm({ year, month, action }: CategoryFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
@@ -28,6 +30,9 @@ export function CategoryForm({ action }: CategoryFormProps) {
           {state.error}
         </p>
       )}
+
+      <input type="hidden" name="_year" value={year} />
+      <input type="hidden" name="_month" value={month} />
 
       <div className="mt-5 space-y-3">
         <input

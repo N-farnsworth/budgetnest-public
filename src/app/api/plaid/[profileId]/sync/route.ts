@@ -20,6 +20,11 @@ export async function POST(
     );
   }
 
+  const rules = await prisma.categoryRule.findMany({
+    where: { profileId },
+  });
+  const ruleMap = new Map(rules.map((r) => [r.payee, r.categoryId]));
+
   let totalAdded = 0;
   let totalModified = 0;
   let totalRemoved = 0;
@@ -38,12 +43,12 @@ export async function POST(
         response.data;
 
       for (const txn of added) {
-        await upsertTransaction(profileId, txn);
+        await upsertTransaction(profileId, txn, ruleMap);
       }
       totalAdded += added.length;
 
       for (const txn of modified) {
-        await upsertTransaction(profileId, txn);
+        await upsertTransaction(profileId, txn, ruleMap);
       }
       totalModified += modified.length;
 
@@ -70,8 +75,14 @@ export async function POST(
   });
 }
 
-async function upsertTransaction(profileId: string, txn: PlaidTransaction) {
+async function upsertTransaction(
+  profileId: string,
+  txn: PlaidTransaction,
+  ruleMap: Map<string, string>
+) {
   const amountCents = Math.round(-txn.amount * 100);
+  const payee = txn.merchant_name ?? txn.name;
+  const categoryId = ruleMap.get(payee) ?? null;
 
   await prisma.transaction.upsert({
     where: { plaidTransactionId: txn.transaction_id },
@@ -80,14 +91,15 @@ async function upsertTransaction(profileId: string, txn: PlaidTransaction) {
       plaidTransactionId: txn.transaction_id,
       plaidAccountId: txn.account_id,
       date: new Date(txn.date),
-      payee: txn.merchant_name ?? txn.name,
+      payee,
       amountCents,
       pending: txn.pending,
       source: "plaid",
+      categoryId,
     },
     update: {
       date: new Date(txn.date),
-      payee: txn.merchant_name ?? txn.name,
+      payee,
       amountCents,
       pending: txn.pending,
     },

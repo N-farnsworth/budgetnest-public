@@ -139,10 +139,16 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           <div className="space-y-6">
             <TransactionForm
               categories={profile.categories}
+              year={currentYear}
+              month={currentMonth}
               action={createTransactionForProfile}
             />
 
-            <CategoryForm action={createCategoryForProfile} />
+            <CategoryForm
+              year={currentYear}
+              month={currentMonth}
+              action={createCategoryForProfile}
+            />
           </div>
 
           <div className="space-y-6">
