@@ -77,4 +77,13 @@ RecurringTransaction is a template with payee, amountCents, dayOfMonth, category
 - Push to GitHub after stable commits
 - Small, focused commits with `feat:`/`fix:` prefix
 - Quote paths with brackets: `'src/app/profiles/[profileId]'`
-- No auth currently — all routes are open
+## Auth
+
+- **iron-session** encrypts session data into an httpOnly cookie (no DB session table)
+- **bcryptjs** hashes the household password (stored on `Household.passwordHash`)
+- Middleware (`src/middleware.ts`) blocks all routes unless the session cookie is valid
+- No session → redirect to `/login`; no household/password → redirect to `/setup`
+- Session TTL: 24 hours of inactivity
+- `SESSION_SECRET` env var (32+ byte hex) required
+- `src/lib/session.ts` — session config + `getSession()` helper
+- `src/app/(auth)/actions.ts` — setupPassword, login, logout server actions
