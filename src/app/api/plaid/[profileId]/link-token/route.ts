@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { plaidClient } from "@/lib/plaid";
 import { requireProfileOwnership } from "@/lib/require-session";
+import { checkOrigin } from "@/lib/csrf";
 import { CountryCode, Products } from "plaid";
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ profileId: string }> }
 ) {
+  const csrf = checkOrigin(request);
+  if (csrf) return csrf;
+
   const { profileId } = await params;
 
   const auth = await requireProfileOwnership(profileId);

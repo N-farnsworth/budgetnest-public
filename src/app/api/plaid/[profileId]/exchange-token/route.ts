@@ -3,11 +3,15 @@ import { plaidClient } from "@/lib/plaid";
 import { prisma } from "@/lib/prisma";
 import { encrypt } from "@/lib/crypto";
 import { requireProfileOwnership } from "@/lib/require-session";
+import { checkOrigin } from "@/lib/csrf";
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ profileId: string }> }
 ) {
+  const csrf = checkOrigin(request);
+  if (csrf) return csrf;
+
   const { profileId } = await params;
 
   const auth = await requireProfileOwnership(profileId);

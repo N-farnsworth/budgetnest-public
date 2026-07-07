@@ -95,6 +95,7 @@ export async function login(
   clearAttempts(ip);
 
   const session = await getSession();
+  session.destroy();
   session.householdId = DEFAULT_HOUSEHOLD_ID;
   session.loggedInAt = Date.now();
   await session.save();

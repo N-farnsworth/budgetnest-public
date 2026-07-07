@@ -1,0 +1,14 @@
+# Option A: LAN-only with self-signed cert (works immediately)
+# Replace with your machine's hostname or IP
+budgetnest.local {
+  tls internal
+  reverse_proxy budgetnest:3000
+}
+
+# Option B: Public domain with auto Let's Encrypt (uncomment and replace)
+# budgetnest.yourdomain.com {
+#   reverse_proxy budgetnest:3000
+# }
+
+# Option C: If using Tailscale, you don't need Caddy at all —
+# Tailscale provides HTTPS automatically via `tailscale cert`

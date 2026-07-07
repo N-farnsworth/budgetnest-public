@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIronSession } from "iron-session";
 import { SessionData } from "@/lib/session";
 
-const PUBLIC_PATHS = ["/login", "/setup"];
+const PUBLIC_PATHS = ["/login", "/setup", "/api/health"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
       cookieOptions: {
         secure: process.env.NODE_ENV === "production",
         httpOnly: true,
-        sameSite: "lax" as const,
+        sameSite: "strict" as const,
       },
       ttl: 60 * 60 * 24,
     },
