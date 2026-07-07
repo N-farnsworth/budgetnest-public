@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { renameProfile, deleteProfile } from "@/app/actions";
 import {
   createCategory,
+  createRecurring,
   createTransaction,
   deleteCategory,
+  deleteRecurring,
   deleteTransaction,
   editTransaction,
   renameCategory,
@@ -21,12 +23,15 @@ import { ConnectedBanks } from "./_components/ConnectedBanks";
 import { PlaidLinkButton } from "./_components/PlaidLinkButton";
 import { SyncButton } from "./_components/SyncButton";
 import { ProfileSettings } from "./_components/ProfileSettings";
+import { RecurringForm } from "./_components/RecurringForm";
+import { RecurringList } from "./_components/RecurringList";
 import { MonthNavigator } from "./_components/MonthNavigator";
 import {
   calculateBudgetSummary,
   getBudgetMonth,
   getCurrentBudgetMonth,
 } from "@/domain/budget/calculations";
+import { generateRecurringTransactions } from "@/domain/recurring/generate";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +55,8 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
   const { year: currentYear, month: currentMonth, monthStart, nextMonthStart } =
     getBudgetMonth(selectedYear, selectedMonth);
+
+  await generateRecurringTransactions(profileId, currentYear, currentMonth);
 
   const profile = await prisma.profile.findUnique({
     where: {
@@ -84,6 +91,11 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           category: true,
         },
       },
+      recurringTransactions: {
+        where: { active: true },
+        orderBy: { dayOfMonth: "asc" },
+        include: { category: true },
+      },
     },
   });
 
@@ -100,7 +112,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
+  const createRecurringForProfile = createRecurring.bind(null, profile.id);
   const deleteCategoryForProfile = deleteCategory.bind(null, profile.id);
+  const deleteRecurringForProfile = deleteRecurring.bind(null, profile.id);
   const renameCategoryForProfile = renameCategory.bind(null, profile.id);
   const editTransactionForProfile = editTransaction.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
@@ -151,6 +165,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               month={currentMonth}
               action={createCategoryForProfile}
             />
+
+            <RecurringForm
+              categories={profile.categories}
+              year={currentYear}
+              month={currentMonth}
+              action={createRecurringForProfile}
+            />
           </div>
 
           <div className="space-y-6">
@@ -168,6 +189,11 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               categories={profile.categories}
               editAction={editTransactionForProfile}
               deleteAction={deleteTransactionForProfile}
+            />
+
+            <RecurringList
+              items={profile.recurringTransactions}
+              deleteAction={deleteRecurringForProfile}
             />
 
             <CategoryList

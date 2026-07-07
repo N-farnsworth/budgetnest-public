@@ -468,3 +468,103 @@ export async function deleteTransaction(
 
   revalidatePath(`/profiles/${profileId}`);
 }
+
+export async function createRecurring(
+  profileId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawPayee = formData.get("payee");
+  const rawAmount = formData.get("amount");
+  const rawType = formData.get("type");
+  const rawDay = formData.get("dayOfMonth");
+  const rawCategoryId = formData.get("categoryId");
+  const rawNotes = formData.get("notes");
+
+  if (typeof rawPayee !== "string" || rawPayee.trim().length === 0) {
+    return { success: false, error: "Payee is required." };
+  }
+
+  const payee = rawPayee.trim();
+
+  if (payee.length > 80) {
+    return { success: false, error: "Payee must be 80 characters or fewer." };
+  }
+
+  if (typeof rawAmount !== "string") {
+    return { success: false, error: "Amount is required." };
+  }
+
+  if (rawType !== "outflow" && rawType !== "inflow") {
+    return { success: false, error: "Type must be outflow or inflow." };
+  }
+
+  let cents: number;
+  try {
+    cents = parseDollarAmountToCents(rawAmount);
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Invalid amount." };
+  }
+
+  const amountCents = rawType === "outflow" ? -cents : cents;
+
+  if (typeof rawDay !== "string") {
+    return { success: false, error: "Day of month is required." };
+  }
+
+  const dayOfMonth = parseInt(rawDay, 10);
+  if (isNaN(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) {
+    return { success: false, error: "Day must be between 1 and 31." };
+  }
+
+  const categoryId =
+    typeof rawCategoryId === "string" && rawCategoryId.trim().length > 0
+      ? rawCategoryId
+      : null;
+
+  const notes =
+    typeof rawNotes === "string" && rawNotes.trim().length > 0
+      ? rawNotes.trim()
+      : null;
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: profileId },
+  });
+
+  if (!profile) {
+    return { success: false, error: "Profile not found." };
+  }
+
+  await prisma.recurringTransaction.create({
+    data: {
+      profileId,
+      payee,
+      amountCents,
+      dayOfMonth,
+      categoryId,
+      notes,
+    },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  redirect(profilePath(profileId, formData));
+}
+
+export async function deleteRecurring(
+  profileId: string,
+  recurringId: string,
+) {
+  const recurring = await prisma.recurringTransaction.findFirst({
+    where: { id: recurringId, profileId },
+  });
+
+  if (!recurring) {
+    throw new Error("Recurring transaction not found.");
+  }
+
+  await prisma.recurringTransaction.delete({
+    where: { id: recurring.id },
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+}
