@@ -91,125 +91,39 @@ RecurringTransaction is a template with payee, amountCents, dayOfMonth, category
 
 ---
 
-## Security Hardening Plan
+## Security (implemented)
 
-Goal: make BudgetNest safe for 24/7 self-hosted operation with real bank accounts connected via Plaid. Ordered by priority — complete Phase 1 before connecting real banks.
+All three phases are complete. Key files:
 
-### Phase 1: Before Real Banks (critical)
+- **`src/lib/crypto.ts`** — AES-256-GCM encrypt/decrypt for Plaid tokens
+- **`src/lib/require-session.ts`** — session + profile ownership verification for API routes
+- **`src/lib/rate-limit.ts`** — in-memory sliding window (5 attempts / 15 min)
+- **`src/lib/csrf.ts`** — Origin header check for API routes
+- **`src/lib/logger.ts`** — pino structured logging (failed logins, auth failures)
+- **`next.config.ts`** — CSP, X-Frame-Options, nosniff, Permissions-Policy
+- **`Dockerfile`** + **`docker-compose.yml`** — non-root container, cap_drop ALL, health check
+- **`Caddyfile`** — HTTPS reverse proxy (LAN/public/Tailscale options)
+- **`scripts/backup.sh`** — daily SQLite backup, 7-day retention
+- **`scripts/encrypt-existing-tokens.ts`** — one-time migration for plaintext tokens
 
-#### 1A. Encrypt Plaid access tokens at rest
-- Create `src/lib/crypto.ts` — AES-256-GCM encrypt/decrypt helpers using Node `crypto`
-- New env var: `PLAID_TOKEN_ENCRYPTION_KEY` (32-byte hex, generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-- Encrypt token in `exchange-token/route.ts` before storing in DB
-- Decrypt in `sync/route.ts` and `disconnect/route.ts` before using
-- Write a one-time migration script (`scripts/encrypt-existing-tokens.ts`) for any existing PlaidItems
-- The `PlaidItem.accessToken` column stays as `String` — it just holds ciphertext now
+Env vars required: `SESSION_SECRET`, `PLAID_TOKEN_ENCRYPTION_KEY` (both 32-byte hex)
 
-#### 1B. Add session verification to API routes (defense in depth)
-- Create `src/lib/require-session.ts` — helper that calls `getSession()`, returns 401 if no `householdId`
-- Call it at the top of all 4 Plaid API route handlers
-- Also verify profile ownership: confirm `profile.householdId === session.householdId`
-- This protects against middleware bypass bugs and IDOR
+Database location: `data/budgetnest.db` (not in project root or prisma/)
 
-#### 1C. Rate limit login attempts
-- Create `src/lib/rate-limit.ts` — in-memory sliding window (Map<ip, {count, resetAt}>)
-- 5 failed attempts per IP → block for 15 minutes
-- Apply in `src/app/(auth)/actions.ts` login action (read IP from headers)
-- Return generic error "Too many attempts, try again later" when blocked
-- Note: in-memory state resets on server restart — acceptable for single-user app
-
-#### 1D. File permissions
-- `chmod 600 .env prisma/dev.db` (or production db path)
-- Document in README that these must be set after clone/deploy
-- Add to deployment checklist
-
-#### 1E. Bind to localhost only
-- Change `package.json` start script: `"start": "next start -H 127.0.0.1"`
-- Only the reverse proxy (Phase 2) should face the network
-
-### Phase 2: Harden for 24/7 (high)
-
-#### 2A. HTTPS via reverse proxy
-- Option A (recommended): Tailscale — mesh VPN, automatic HTTPS, zero config, free
-- Option B: Caddy reverse proxy with auto Let's Encrypt (if exposing to internet)
-- Option C: Caddy with mkcert self-signed cert (LAN-only)
-- Once HTTPS is live, set `secure: true` on session cookie in `src/lib/session.ts`
-- Create `Caddyfile` in repo root (gitignored or templated)
-
-#### 2B. Security headers in next.config.ts
-- Add `headers()` async function returning:
-  - `X-Frame-Options: DENY`
-  - `X-Content-Type-Options: nosniff`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-  - `Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.plaid.com; frame-src https://cdn.plaid.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.plaid.com`
-
-#### 2C. CSRF protection on API routes
-- Add Origin header check to each POST API route:
-  `if (request.headers.get('origin') !== new URL(request.url).origin) return 403`
-- Server actions already have built-in CSRF via Next.js, so only API routes need this
-
-#### 2D. Session hardening
-- Upgrade `sameSite: "lax"` → `"strict"` (no cross-site form submissions needed)
-- Add session rotation on login: `session.destroy()` then set new session data
-- Consider reducing TTL to 2-4 hours for extra safety (optional)
-
-#### 2E. Containerize with Docker
-- Create `Dockerfile`: node:20-slim, non-root user, `next build` + `next start`
-- Create `docker-compose.yml`:
-  - `restart: unless-stopped`
-  - Volume mount for SQLite DB (outside container filesystem)
-  - Read-only root filesystem except DB volume
-  - `cap_drop: [ALL]`
-  - Health check: `curl -f http://localhost:3000/api/health || exit 1`
-- Create `src/app/api/health/route.ts` — simple 200 OK (for Docker + monitoring)
-
-#### 2F. Database backups
-- Create `scripts/backup.sh`: `sqlite3 budgetnest.db '.backup /backups/budgetnest-$(date +%Y%m%d).db'`
-- Keep 7 days rolling, chmod 600 backups
-- Run via cron daily (or Docker entrypoint cron)
-- Document restore procedure
-
-### Phase 3: Polish (medium/low)
-
-#### 3A. Structured logging
-- Add `pino` (lightweight JSON logger)
-- Create `src/lib/logger.ts`
-- Log: failed login attempts (IP + timestamp), Plaid sync errors, API 401/403s
-- In Docker: logs go to stdout → `docker logs budgetnest`
-
-#### 3B. Relocate database
-- Move from `prisma/dev.db` to `~/.budgetnest/budgetnest.db` (or Docker volume)
-- Update `DATABASE_URL` in production .env
-- Separates code from data
-
-#### 3C. Dependency maintenance
-- Enable Dependabot on GitHub repo (auto-PRs for vulnerable deps)
-- Run `npm audit` before each deploy
-- Resolve current 5 moderate vulnerabilities
-
-#### 3D. Password strength (optional)
-- Upgrade minimum to 12 chars, or add zxcvbn score check
-- Show strength indicator on setup page
-- Low priority since rate limiting prevents brute force
-
-### Deployment Checklist (run through when going to production)
+### Deployment Checklist
 
 ```
-1. [ ] Generate PLAID_TOKEN_ENCRYPTION_KEY, add to .env
-2. [ ] Run token encryption migration script
-3. [ ] chmod 600 .env budgetnest.db
-4. [ ] npm run build (verify no errors)
-5. [ ] Set NODE_ENV=production in .env
-6. [ ] Set start script to bind 127.0.0.1
-7. [ ] Install Tailscale (or set up Caddy)
-8. [ ] Set secure: true on session cookie
-9. [ ] Docker build + docker-compose up -d
-10. [ ] Set up daily backup cron
-11. [ ] Verify: can't reach :3000 from another device directly
-12. [ ] Verify: HTTPS works via Tailscale/Caddy
-13. [ ] Verify: hitting /api/plaid/x/sync without cookie returns 401
-14. [ ] Verify: 6 failed logins triggers rate limit
-15. [ ] Switch PLAID_ENV from "sandbox" to "production"
-16. [ ] Connect first real bank account
+1. [ ] chmod 600 .env data/budgetnest.db
+2. [ ] npm run build (verify no errors)
+3. [ ] Set NODE_ENV=production in .env
+4. [ ] Install Tailscale (or set up Caddy with Caddyfile)
+5. [ ] Set secure: true on session cookie (already true when NODE_ENV=production)
+6. [ ] docker compose up -d (or npm start for non-Docker)
+7. [ ] Set up daily backup cron: `0 3 * * * /path/to/scripts/backup.sh`
+8. [ ] Verify: can't reach :3000 from another device directly
+9. [ ] Verify: HTTPS works via Tailscale/Caddy
+10. [ ] Verify: hitting /api/plaid/x/sync without cookie → redirect to /login
+11. [ ] Verify: 6 failed logins triggers rate limit
+12. [ ] Switch PLAID_ENV from "sandbox" to "production"
+13. [ ] Connect first real bank account
 ```
