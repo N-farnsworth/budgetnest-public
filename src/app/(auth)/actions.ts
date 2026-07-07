@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { ActionResult } from "@/lib/action-result";
+import { isRateLimited, recordFailedAttempt, clearAttempts } from "@/lib/rate-limit";
 
 const DEFAULT_HOUSEHOLD_ID = "default-household";
 
@@ -62,6 +64,13 @@ export async function login(
   _prevState: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const headerStore = await headers();
+  const ip = headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+
+  if (isRateLimited(ip)) {
+    return { success: false, error: "Too many attempts. Try again in 15 minutes." };
+  }
+
   const password = formData.get("password");
 
   if (typeof password !== "string" || password.length === 0) {
@@ -79,8 +88,11 @@ export async function login(
   const valid = await bcrypt.compare(password, household.passwordHash);
 
   if (!valid) {
+    recordFailedAttempt(ip);
     return { success: false, error: "Incorrect password." };
   }
+
+  clearAttempts(ip);
 
   const session = await getSession();
   session.householdId = DEFAULT_HOUSEHOLD_ID;

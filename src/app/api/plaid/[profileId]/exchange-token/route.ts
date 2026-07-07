@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { plaidClient } from "@/lib/plaid";
 import { prisma } from "@/lib/prisma";
+import { encrypt } from "@/lib/crypto";
+import { requireProfileOwnership } from "@/lib/require-session";
 
 export async function POST(
   request: Request,
@@ -8,13 +10,8 @@ export async function POST(
 ) {
   const { profileId } = await params;
 
-  const profile = await prisma.profile.findUnique({
-    where: { id: profileId },
-  });
-
-  if (!profile) {
-    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-  }
+  const auth = await requireProfileOwnership(profileId);
+  if ("error" in auth) return auth.error;
 
   const body = await request.json();
   const { public_token } = body;
@@ -38,7 +35,7 @@ export async function POST(
   await prisma.plaidItem.create({
     data: {
       profileId,
-      accessToken: access_token,
+      accessToken: encrypt(access_token),
       itemId: item_id,
       institutionId,
       institutionName,

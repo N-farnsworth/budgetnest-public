@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { plaidClient } from "@/lib/plaid";
 import { prisma } from "@/lib/prisma";
+import { decrypt } from "@/lib/crypto";
+import { requireProfileOwnership } from "@/lib/require-session";
 import type { Transaction as PlaidTransaction, RemovedTransaction } from "plaid";
 
 export async function POST(
@@ -8,6 +10,9 @@ export async function POST(
   { params }: { params: Promise<{ profileId: string }> }
 ) {
   const { profileId } = await params;
+
+  const auth = await requireProfileOwnership(profileId);
+  if ("error" in auth) return auth.error;
 
   const plaidItems = await prisma.plaidItem.findMany({
     where: { profileId },
@@ -30,12 +35,13 @@ export async function POST(
   let totalRemoved = 0;
 
   for (const item of plaidItems) {
+    const accessToken = decrypt(item.accessToken);
     let cursor = item.cursor;
     let hasMore = true;
 
     while (hasMore) {
       const response = await plaidClient.transactionsSync({
-        access_token: item.accessToken,
+        access_token: accessToken,
         cursor: cursor ?? undefined,
       });
 

@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { plaidClient } from "@/lib/plaid";
 import { prisma } from "@/lib/prisma";
+import { decrypt } from "@/lib/crypto";
+import { requireProfileOwnership } from "@/lib/require-session";
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ profileId: string }> }
 ) {
   const { profileId } = await params;
+
+  const auth = await requireProfileOwnership(profileId);
+  if ("error" in auth) return auth.error;
+
   const { plaidItemId } = await request.json();
 
   if (!plaidItemId || typeof plaidItemId !== "string") {
@@ -28,7 +34,7 @@ export async function POST(
   }
 
   try {
-    await plaidClient.itemRemove({ access_token: plaidItem.accessToken });
+    await plaidClient.itemRemove({ access_token: decrypt(plaidItem.accessToken) });
   } catch {
     // Item may already be removed on Plaid's side — continue with local cleanup
   }
