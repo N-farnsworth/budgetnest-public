@@ -1,9 +1,18 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { formatCents } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
+
+type Account = {
+  accountId: string;
+  name: string;
+  officialName: string | null;
+  type: string;
+  subtype: string | null;
+  institutionName: string | null;
+};
 
 type Category = { id: string; name: string };
 
@@ -37,14 +46,24 @@ export function TransactionSearch({
 
   const [payee, setPayee] = useState(filters.payee ?? "");
   const [categoryId, setCategoryId] = useState(filters.categoryId ?? "");
+  const [accountId, setAccountId] = useState(filters.accountId ?? "");
   const [from, setFrom] = useState(filters.from ?? "");
   const [to, setTo] = useState(filters.to ?? "");
   const [type, setType] = useState(filters.type ?? "");
+  const [accounts, setAccounts] = useState<Account[]>([]);
+
+  useEffect(() => {
+    fetch(`/api/plaid/${profileId}/balances`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: Account[]) => setAccounts(data))
+      .catch(() => setAccounts([]));
+  }, [profileId]);
 
   function applyFilters() {
     const params = new URLSearchParams();
     if (payee) params.set("payee", payee);
     if (categoryId) params.set("categoryId", categoryId);
+    if (accountId) params.set("accountId", accountId);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
     if (type) params.set("type", type);
@@ -56,13 +75,14 @@ export function TransactionSearch({
   function clearFilters() {
     setPayee("");
     setCategoryId("");
+    setAccountId("");
     setFrom("");
     setTo("");
     setType("");
     router.push(pathname);
   }
 
-  const hasFilters = payee || categoryId || from || to || type;
+  const hasFilters = payee || categoryId || accountId || from || to || type;
 
   return (
     <div className="mt-8 space-y-6">
@@ -90,6 +110,23 @@ export function TransactionSearch({
               </option>
             ))}
           </select>
+
+          {accounts.length > 0 && (
+            <select
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-emerald-400"
+            >
+              <option value="">All accounts</option>
+              {accounts.map((acct) => (
+                <option key={acct.accountId} value={acct.accountId}>
+                  {acct.institutionName
+                    ? `${acct.institutionName} - ${acct.name}`
+                    : acct.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           <select
             value={type}

@@ -17,6 +17,7 @@ type TransactionListItem = {
     name: string;
   } | null;
   pending: boolean;
+  isTransfer: boolean;
   assignedBudgetYear: number | null;
   assignedBudgetMonth: number | null;
   splitLines?: {

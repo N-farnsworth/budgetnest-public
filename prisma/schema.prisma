@@ -71,6 +71,7 @@ model Transaction {
   plaidTransactionId      String?  @unique
   plaidAccountId          String?
   pending                 Boolean  @default(false)
+  isTransfer              Boolean  @default(false)
   assignedBudgetYear      Int?
   assignedBudgetMonth     Int?
   createdAt               DateTime @default(now())

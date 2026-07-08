@@ -34,6 +34,10 @@ export default async function TransactionsPage({ params, searchParams }: Props) 
     where.categoryId = search.categoryId;
   }
 
+  if (search.accountId) {
+    where.plaidAccountId = search.accountId;
+  }
+
   if (search.from || search.to) {
     where.date = {};
     if (search.from) where.date.gte = new Date(`${search.from}T00:00:00Z`);

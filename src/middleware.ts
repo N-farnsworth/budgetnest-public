@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIronSession } from "iron-session";
 import { SessionData } from "@/lib/session";
 
-const PUBLIC_PATHS = ["/login", "/setup", "/api/health"];
+const PUBLIC_PATHS = ["/login", "/setup", "/api/health", "/api/sync-all"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -10,6 +10,7 @@ export type BudgetCalculationTransaction = {
   categoryId: string | null;
   assignedBudgetYear: number | null;
   assignedBudgetMonth: number | null;
+  isTransfer: boolean;
 };
 
 export function getCurrentBudgetMonth(now = new Date()) {
@@ -64,7 +65,7 @@ export function calculateBudgetSummary<
   });
 
   const spentThisMonthCents = transactionsThisMonth
-    .filter((transaction) => transaction.amountCents < 0)
+    .filter((transaction) => transaction.amountCents < 0 && !transaction.isTransfer)
     .reduce(
       (total, transaction) => total + Math.abs(transaction.amountCents),
       0,
@@ -74,6 +75,7 @@ export function calculateBudgetSummary<
   const incomeThisMonthCents = transactions
     .filter((transaction) => {
       if (transaction.amountCents <= 0) return false;
+      if (transaction.isTransfer) return false;
       if (transaction.assignedBudgetYear && transaction.assignedBudgetMonth) {
         return (
           transaction.assignedBudgetYear === year &&

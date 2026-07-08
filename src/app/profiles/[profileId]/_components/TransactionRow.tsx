@@ -29,6 +29,7 @@ type TransactionRowProps = {
     categoryId: string | null;
     category: { name: string } | null;
     pending: boolean;
+    isTransfer: boolean;
     assignedBudgetYear: number | null;
     assignedBudgetMonth: number | null;
     splitLines?: SplitLineDisplay[];
@@ -222,6 +223,11 @@ export function TransactionRow({
           {transaction.pending && (
             <span className="rounded-full border border-amber-400/40 px-2 py-0.5 text-xs text-amber-300">
               Pending
+            </span>
+          )}
+          {transaction.isTransfer && (
+            <span className="rounded-full border border-slate-500/40 px-2 py-0.5 text-xs text-slate-300">
+              Transfer
             </span>
           )}
         </p>

@@ -133,6 +133,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       profileId,
       date: { gte: prevMonthStart, lt: prevNextMonthStart },
       amountCents: { lt: 0 },
+      isTransfer: false,
     },
     select: { amountCents: true },
   });
