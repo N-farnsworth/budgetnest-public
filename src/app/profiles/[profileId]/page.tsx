@@ -244,7 +244,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               deleteAction={deleteTransactionForProfile}
             />
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <a
                 href={`/profiles/${profileId}/transactions`}
                 className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
@@ -256,6 +256,12 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                 className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
               >
                 Reports
+              </a>
+              <a
+                href={`/api/export/${profileId}`}
+                className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+              >
+                Export CSV
               </a>
             </div>
 
