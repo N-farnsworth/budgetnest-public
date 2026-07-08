@@ -6,6 +6,7 @@ type SummaryCardsProps = {
   leftToPlanCents: number;
   spentThisMonthCents: number;
   categoryCount: number;
+  rolloverCents: number;
 };
 
 export function SummaryCards({
@@ -14,14 +15,20 @@ export function SummaryCards({
   leftToPlanCents,
   spentThisMonthCents,
   categoryCount,
+  rolloverCents,
 }: SummaryCardsProps) {
   return (
     <div className="mt-8 grid gap-4 md:grid-cols-5">
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <p className="text-sm text-slate-400">Income this month</p>
         <p className="mt-2 text-3xl font-bold">
-          {formatCents(incomeThisMonthCents)}
+          {formatCents(incomeThisMonthCents + rolloverCents)}
         </p>
+        {rolloverCents > 0 && (
+          <p className="mt-1 text-xs text-slate-500">
+            +{formatCents(rolloverCents)} rollover
+          </p>
+        )}
       </div>
 
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">

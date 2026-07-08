@@ -42,6 +42,7 @@ type CalculateBudgetSummaryInput<
   categories: TCategory[];
   monthStart: Date;
   nextMonthStart: Date;
+  rolloverCents?: number;
 };
 
 export function calculateBudgetSummary<
@@ -52,6 +53,7 @@ export function calculateBudgetSummary<
   categories,
   monthStart,
   nextMonthStart,
+  rolloverCents = 0,
 }: CalculateBudgetSummaryInput<TTransaction, TCategory>) {
   const year = monthStart.getUTCFullYear();
   const month = monthStart.getUTCMonth() + 1;
@@ -88,7 +90,7 @@ export function calculateBudgetSummary<
     return total + plannedCents;
   }, 0);
 
-  const leftToPlanCents = incomeThisMonthCents - totalPlannedCents;
+  const leftToPlanCents = incomeThisMonthCents + rolloverCents - totalPlannedCents;
 
   return {
     transactionsThisMonth,
@@ -96,5 +98,6 @@ export function calculateBudgetSummary<
     incomeThisMonthCents,
     totalPlannedCents,
     leftToPlanCents,
+    rolloverCents,
   };
 }

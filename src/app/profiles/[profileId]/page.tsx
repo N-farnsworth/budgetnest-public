@@ -113,11 +113,44 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     notFound();
   }
 
+  // Compute rollover from previous month (planned - spent = surplus added to this month)
+  const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+  const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+  const prevMonthStart = new Date(Date.UTC(prevYear, prevMonth - 1, 1));
+  const prevNextMonthStart = new Date(Date.UTC(prevYear, prevMonth, 1));
+
+  const prevTransactions = await prisma.transaction.findMany({
+    where: {
+      profileId,
+      date: { gte: prevMonthStart, lt: prevNextMonthStart },
+      amountCents: { lt: 0 },
+    },
+    select: { amountCents: true },
+  });
+
+  const prevBudgetLines = await prisma.budgetLine.findMany({
+    where: {
+      budgetMonth: { profileId, year: prevYear, month: prevMonth },
+    },
+    select: { plannedCents: true },
+  });
+
+  const prevSpentCents = prevTransactions.reduce(
+    (sum, t) => sum + Math.abs(t.amountCents),
+    0,
+  );
+  const prevPlannedCents = prevBudgetLines.reduce(
+    (sum, l) => sum + l.plannedCents,
+    0,
+  );
+  const rolloverCents = Math.max(0, prevPlannedCents - prevSpentCents);
+
   const budgetSummary = calculateBudgetSummary({
     transactions: profile.transactions,
     categories: profile.categories,
     monthStart,
     nextMonthStart,
+    rolloverCents,
   });
 
   const existingGroups = [
@@ -167,6 +200,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           leftToPlanCents={budgetSummary.leftToPlanCents}
           spentThisMonthCents={budgetSummary.spentThisMonthCents}
           categoryCount={profile.categories.length}
+          rolloverCents={budgetSummary.rolloverCents}
         />
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_2fr]">
