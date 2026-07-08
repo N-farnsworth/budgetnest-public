@@ -210,6 +210,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               deleteAction={deleteTransactionForProfile}
             />
 
+            <a
+              href={`/profiles/${profileId}/transactions`}
+              className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+            >
+              Search all transactions
+            </a>
+
             <RecurringList
               items={profile.recurringTransactions.map((r) => ({
                 ...r,
