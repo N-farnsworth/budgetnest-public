@@ -34,6 +34,11 @@ export async function POST(
   });
   const ruleMap = new Map(rules.map((r) => [r.payee, r.categoryId]));
 
+  const aliases = await prisma.payeeAlias.findMany({
+    where: { profileId },
+  });
+  const aliasMap = new Map(aliases.map((a) => [a.rawPayee, a.displayName]));
+
   let totalAdded = 0;
   let totalModified = 0;
   let totalRemoved = 0;
@@ -53,12 +58,12 @@ export async function POST(
         response.data;
 
       for (const txn of added) {
-        await upsertTransaction(profileId, txn, ruleMap);
+        await upsertTransaction(profileId, txn, ruleMap, aliasMap);
       }
       totalAdded += added.length;
 
       for (const txn of modified) {
-        await upsertTransaction(profileId, txn, ruleMap);
+        await upsertTransaction(profileId, txn, ruleMap, aliasMap);
       }
       totalModified += modified.length;
 
@@ -88,11 +93,13 @@ export async function POST(
 async function upsertTransaction(
   profileId: string,
   txn: PlaidTransaction,
-  ruleMap: Map<string, string>
+  ruleMap: Map<string, string>,
+  aliasMap: Map<string, string>
 ) {
   const amountCents = Math.round(-txn.amount * 100);
-  const payee = txn.merchant_name ?? txn.name;
-  const categoryId = ruleMap.get(payee) ?? null;
+  const rawPayee = txn.merchant_name ?? txn.name;
+  const payee = aliasMap.get(rawPayee) ?? rawPayee;
+  const categoryId = ruleMap.get(payee) ?? ruleMap.get(rawPayee) ?? null;
 
   await prisma.transaction.upsert({
     where: { plaidTransactionId: txn.transaction_id },

@@ -6,10 +6,17 @@ import { formatDate } from "@/lib/dates";
 import { formatCents, formatAmountForInput } from "@/lib/money";
 import { ActionResult } from "@/lib/action-result";
 import { DeleteButton } from "./DeleteButton";
+import { SplitForm } from "./SplitForm";
 
 type CategoryOption = {
   id: string;
   name: string;
+};
+
+type SplitLineDisplay = {
+  categoryId: string;
+  amountCents: number;
+  category: { name: string };
 };
 
 type TransactionRowProps = {
@@ -24,10 +31,13 @@ type TransactionRowProps = {
     pending: boolean;
     assignedBudgetYear: number | null;
     assignedBudgetMonth: number | null;
+    splitLines?: SplitLineDisplay[];
   };
   categories: CategoryOption[];
   editAction: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
   deleteAction: () => void | Promise<void>;
+  splitAction?: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
+  unsplitAction?: () => void | Promise<void>;
 };
 
 const initialState: ActionResult = { success: true };
@@ -42,8 +52,11 @@ export function TransactionRow({
   categories,
   editAction,
   deleteAction,
+  splitAction,
+  unsplitAction,
 }: TransactionRowProps) {
   const [editing, setEditing] = useState(false);
+  const [splitting, setSplitting] = useState(false);
   const [state, formAction, isPending] = useActionState(
     async (prevState: ActionResult, formData: FormData) => {
       const result = await editAction(prevState, formData);
@@ -54,6 +67,26 @@ export function TransactionRow({
     },
     initialState,
   );
+
+  const isSplit = (transaction.splitLines?.length ?? 0) > 0;
+
+  if (splitting && splitAction) {
+    return (
+      <SplitForm
+        transactionAmountCents={transaction.amountCents}
+        categories={categories}
+        existingSplitLines={
+          transaction.splitLines?.map((sl) => ({
+            categoryId: sl.categoryId,
+            amountCents: sl.amountCents,
+          })) ?? []
+        }
+        action={splitAction}
+        onCancel={() => setSplitting(false)}
+        onSuccess={() => setSplitting(false)}
+      />
+    );
+  }
 
   if (editing) {
     const isOutflow = transaction.amountCents < 0;
@@ -152,6 +185,19 @@ export function TransactionRow({
               {isPending ? "Saving..." : "Save"}
             </button>
 
+            {splitAction && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false);
+                  setSplitting(true);
+                }}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+              >
+                Split
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setEditing(false)}
@@ -182,9 +228,20 @@ export function TransactionRow({
       </div>
 
       <div className="min-w-0">
-        <p className="truncate text-sm text-slate-300">
-          {transaction.category?.name ?? "Uncategorized"}
-        </p>
+        {isSplit ? (
+          <div className="space-y-0.5">
+            <p className="text-xs font-medium text-emerald-400">Split</p>
+            {transaction.splitLines!.map((sl, i) => (
+              <p key={i} className="truncate text-sm text-slate-300">
+                {sl.category.name} {formatCents(sl.amountCents)}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="truncate text-sm text-slate-300">
+            {transaction.category?.name ?? "Uncategorized"}
+          </p>
+        )}
 
         {transaction.notes ? (
           <p className="mt-1 truncate text-sm text-slate-500">
@@ -211,6 +268,26 @@ export function TransactionRow({
         >
           Edit
         </button>
+
+        {splitAction && (
+          <button
+            type="button"
+            onClick={() => setSplitting(true)}
+            className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+          >
+            {isSplit ? "Re-split" : "Split"}
+          </button>
+        )}
+
+        {isSplit && unsplitAction && (
+          <button
+            type="button"
+            onClick={() => unsplitAction()}
+            className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-amber-300 transition hover:border-amber-400"
+          >
+            Unsplit
+          </button>
+        )}
 
         <DeleteButton action={deleteAction} />
       </div>

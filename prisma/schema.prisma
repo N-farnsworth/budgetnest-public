@@ -34,6 +34,7 @@ model Profile {
   plaidItems PlaidItem[]
   categoryRules CategoryRule[]
   recurringTransactions RecurringTransaction[]
+  payeeAliases PayeeAlias[]
 
   @@unique([householdId, name])
 }
@@ -51,6 +52,7 @@ model Category {
   budgetLines BudgetLine[]
   categoryRules CategoryRule[]
   recurringTransactions RecurringTransaction[]
+  splitLines SplitLine[]
 
   @@unique([profileId, name])
 }
@@ -77,6 +79,7 @@ model Transaction {
   profile              Profile               @relation(fields: [profileId], references: [id], onDelete: Cascade)
   category             Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   recurringTransaction RecurringTransaction? @relation(fields: [recurringTransactionId], references: [id], onDelete: SetNull)
+  splitLines           SplitLine[]
 
   @@index([profileId, date])
   @@index([categoryId])
@@ -160,4 +163,33 @@ model RecurringTransaction {
   transactions Transaction[]
 
   @@index([profileId])
+}
+
+model PayeeAlias {
+  id          String   @id @default(cuid())
+  profileId   String
+  rawPayee    String
+  displayName String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, rawPayee])
+}
+
+model SplitLine {
+  id            String   @id @default(cuid())
+  transactionId String
+  categoryId    String
+  amountCents   Int
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([categoryId])
 }

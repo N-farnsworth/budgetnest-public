@@ -16,6 +16,10 @@ type PlanCategory = {
 type PlanTransaction = {
   categoryId: string | null;
   amountCents: number;
+  splitLines?: {
+    categoryId: string;
+    amountCents: number;
+  }[];
 };
 
 type CurrentMonthPlanProps = {
@@ -145,7 +149,8 @@ function PlanGroup({
           {group.categories.map((category) => {
             const plannedCents = category.budgetLines[0]?.plannedCents ?? 0;
 
-            const spentCents = transactionsThisMonth
+            // Direct category spending (non-split transactions)
+            const directSpentCents = transactionsThisMonth
               .filter(
                 (transaction) =>
                   transaction.categoryId === category.id &&
@@ -157,6 +162,25 @@ function PlanGroup({
                 0,
               );
 
+            // Split line spending for this category
+            const splitSpentCents = transactionsThisMonth
+              .filter(
+                (transaction) =>
+                  transaction.amountCents < 0 &&
+                  transaction.splitLines &&
+                  transaction.splitLines.length > 0,
+              )
+              .reduce((total, transaction) => {
+                const categoryLines = transaction.splitLines!.filter(
+                  (sl) => sl.categoryId === category.id,
+                );
+                return (
+                  total +
+                  categoryLines.reduce((sum, sl) => sum + sl.amountCents, 0)
+                );
+              }, 0);
+
+            const spentCents = directSpentCents + splitSpentCents;
             const leftCents = plannedCents - spentCents;
 
             return (

@@ -445,14 +445,30 @@ export async function editTransaction(
     },
   });
 
-  if (categoryId && transaction.source === "plaid") {
+  // When a category is assigned, create/update the rule for this payee
+  // and bulk-categorize all other uncategorized transactions with the same payee
+  if (categoryId) {
     await prisma.categoryRule.upsert({
       where: {
-        profileId_payee: { profileId, payee: transaction.payee },
+        profileId_payee: { profileId, payee },
       },
-      create: { profileId, categoryId, payee: transaction.payee },
+      create: { profileId, categoryId, payee },
       update: { categoryId },
     });
+
+    // If this transaction was previously uncategorized, apply the category
+    // to all other uncategorized transactions with the same payee
+    if (transaction.categoryId === null) {
+      await prisma.transaction.updateMany({
+        where: {
+          profileId,
+          payee,
+          categoryId: null,
+          id: { not: transaction.id },
+        },
+        data: { categoryId },
+      });
+    }
   }
 
   revalidatePath(`/profiles/${profileId}`);
@@ -562,6 +578,114 @@ export async function createRecurring(
 
   revalidatePath(`/profiles/${profileId}`);
   redirect(profilePath(profileId, formData));
+}
+
+export async function splitTransaction(
+  profileId: string,
+  transactionId: string,
+  _prevState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawLines = formData.get("lines");
+
+  if (typeof rawLines !== "string") {
+    return { success: false, error: "Split lines data is required." };
+  }
+
+  let lines: { categoryId: string; amountCents: number }[];
+  try {
+    lines = JSON.parse(rawLines);
+  } catch {
+    return { success: false, error: "Invalid split lines data." };
+  }
+
+  if (!Array.isArray(lines) || lines.length < 2) {
+    return { success: false, error: "At least two split lines are required." };
+  }
+
+  for (const line of lines) {
+    if (!line.categoryId || typeof line.categoryId !== "string") {
+      return { success: false, error: "Each split line must have a category." };
+    }
+    if (typeof line.amountCents !== "number" || line.amountCents <= 0) {
+      return { success: false, error: "Each split line must have a positive amount." };
+    }
+  }
+
+  const transaction = await prisma.transaction.findFirst({
+    where: { id: transactionId, profileId },
+  });
+
+  if (!transaction) {
+    return { success: false, error: "Transaction not found for this profile." };
+  }
+
+  const totalSplitCents = lines.reduce((sum, l) => sum + l.amountCents, 0);
+  const transactionAbsCents = Math.abs(transaction.amountCents);
+
+  if (totalSplitCents !== transactionAbsCents) {
+    return {
+      success: false,
+      error: `Split amounts must sum to the transaction total. Expected ${transactionAbsCents} cents, got ${totalSplitCents} cents.`,
+    };
+  }
+
+  // Verify all categories belong to this profile
+  const categoryIds = lines.map((l) => l.categoryId);
+  const categories = await prisma.category.findMany({
+    where: { id: { in: categoryIds }, profileId },
+  });
+
+  if (categories.length !== new Set(categoryIds).size) {
+    return { success: false, error: "One or more categories not found for this profile." };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // Delete existing split lines if re-splitting
+    await tx.splitLine.deleteMany({ where: { transactionId } });
+
+    // Create new split lines
+    await tx.splitLine.createMany({
+      data: lines.map((line) => ({
+        transactionId,
+        categoryId: line.categoryId,
+        amountCents: line.amountCents,
+      })),
+    });
+
+    // Clear the transaction's direct category
+    await tx.transaction.update({
+      where: { id: transactionId },
+      data: { categoryId: null },
+    });
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+  return { success: true };
+}
+
+export async function unsplitTransaction(
+  profileId: string,
+  transactionId: string,
+) {
+  const transaction = await prisma.transaction.findFirst({
+    where: { id: transactionId, profileId },
+    include: { splitLines: true },
+  });
+
+  if (!transaction) {
+    throw new Error("Transaction not found for this profile.");
+  }
+
+  if (transaction.splitLines.length === 0) {
+    throw new Error("Transaction is not split.");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.splitLine.deleteMany({ where: { transactionId } });
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
 }
 
 export async function deleteRecurring(

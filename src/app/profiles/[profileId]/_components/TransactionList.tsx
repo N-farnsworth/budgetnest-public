@@ -19,6 +19,11 @@ type TransactionListItem = {
   pending: boolean;
   assignedBudgetYear: number | null;
   assignedBudgetMonth: number | null;
+  splitLines?: {
+    categoryId: string;
+    amountCents: number;
+    category: { name: string };
+  }[];
 };
 
 type TransactionListProps = {
@@ -30,6 +35,12 @@ type TransactionListProps = {
     formData: FormData,
   ) => Promise<ActionResult>;
   deleteAction: (transactionId: string) => void | Promise<void>;
+  splitAction?: (
+    transactionId: string,
+    prevState: ActionResult,
+    formData: FormData,
+  ) => Promise<ActionResult>;
+  unsplitAction?: (transactionId: string) => void | Promise<void>;
 };
 
 export function TransactionList({
@@ -37,6 +48,8 @@ export function TransactionList({
   categories,
   editAction,
   deleteAction,
+  splitAction,
+  unsplitAction,
 }: TransactionListProps) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -63,6 +76,8 @@ export function TransactionList({
               categories={categories}
               editAction={editAction.bind(null, transaction.id)}
               deleteAction={deleteAction.bind(null, transaction.id)}
+              splitAction={splitAction?.bind(null, transaction.id)}
+              unsplitAction={unsplitAction?.bind(null, transaction.id)}
             />
           ))}
         </div>

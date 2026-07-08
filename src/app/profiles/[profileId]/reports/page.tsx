@@ -48,6 +48,9 @@ export default async function ReportsPage({ params }: Props) {
       date: true,
       amountCents: true,
       categoryId: true,
+      splitLines: {
+        select: { categoryId: true, amountCents: true },
+      },
     },
   });
 
@@ -63,8 +66,16 @@ export default async function ReportsPage({ params }: Props) {
   const spendByCategory = new Map<string, number>();
 
   for (const txn of thisMonthTxns) {
-    const name = txn.categoryId ? (categoryMap.get(txn.categoryId) ?? "Unknown") : "Uncategorized";
-    spendByCategory.set(name, (spendByCategory.get(name) ?? 0) + Math.abs(txn.amountCents));
+    if (txn.splitLines.length > 0) {
+      // Split transaction: attribute each split line to its category
+      for (const sl of txn.splitLines) {
+        const name = categoryMap.get(sl.categoryId) ?? "Unknown";
+        spendByCategory.set(name, (spendByCategory.get(name) ?? 0) + sl.amountCents);
+      }
+    } else {
+      const name = txn.categoryId ? (categoryMap.get(txn.categoryId) ?? "Unknown") : "Uncategorized";
+      spendByCategory.set(name, (spendByCategory.get(name) ?? 0) + Math.abs(txn.amountCents));
+    }
   }
 
   const categoryBreakdown = [...spendByCategory.entries()]
@@ -88,17 +99,28 @@ export default async function ReportsPage({ params }: Props) {
   const categoryTrends = topCategories.map((catName) => {
     const catId = profile.categories.find((c) => c.name === catName)?.id;
     const monthly = months.map(({ year, month, start, end }) => {
-      const total = transactions
-        .filter((t) => {
-          if (catName === "Uncategorized") {
-            if (t.categoryId !== null) return false;
-          } else {
-            if (t.categoryId !== catId) return false;
+      const monthTxns = transactions.filter((t) => {
+        const d = new Date(t.date).getTime();
+        return d >= start.getTime() && d < end.getTime();
+      });
+
+      let total = 0;
+      for (const t of monthTxns) {
+        if (t.splitLines.length > 0) {
+          // Sum split lines attributed to this category
+          for (const sl of t.splitLines) {
+            if (catId && sl.categoryId === catId) {
+              total += sl.amountCents;
+            }
           }
-          const d = new Date(t.date).getTime();
-          return d >= start.getTime() && d < end.getTime();
-        })
-        .reduce((sum, t) => sum + Math.abs(t.amountCents), 0);
+        } else {
+          if (catName === "Uncategorized") {
+            if (t.categoryId === null) total += Math.abs(t.amountCents);
+          } else {
+            if (t.categoryId === catId) total += Math.abs(t.amountCents);
+          }
+        }
+      }
       return { year, month, total };
     });
     return { name: catName, monthly };

@@ -31,6 +31,21 @@ export function PlanRow({
 }: PlanRowProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
+  const spentPercent = plannedCents > 0 ? (spentCents / plannedCents) * 100 : 0;
+  const barWidth = Math.min(spentPercent, 100);
+
+  let barColor: string;
+  let indicatorLabel: string | null = null;
+
+  if (spentPercent > 100) {
+    barColor = "bg-rose-400";
+    indicatorLabel = `Over by ${formatCents(spentCents - plannedCents)}`;
+  } else if (spentPercent >= 80) {
+    barColor = "bg-amber-400";
+  } else {
+    barColor = "bg-emerald-400";
+  }
+
   return (
     <div className="border-t border-slate-800">
       <div className="grid grid-cols-[1.2fr_auto_auto_auto_140px] items-center gap-4 px-4 py-4">
@@ -39,6 +54,21 @@ export function PlanRow({
           <p className="mt-1 text-sm text-slate-500">
             {category.groupName ?? "Uncategorized group"}
           </p>
+          {plannedCents > 0 && (
+            <div className="mt-2 flex items-center gap-2">
+              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-700">
+                <div
+                  className={`h-full rounded-full transition-all ${barColor}`}
+                  style={{ width: `${barWidth}%` }}
+                />
+              </div>
+              {indicatorLabel && (
+                <span className="text-xs font-medium text-rose-300">
+                  {indicatorLabel}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <p className="text-right font-medium">{formatCents(plannedCents)}</p>

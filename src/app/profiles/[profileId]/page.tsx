@@ -11,6 +11,8 @@ import {
   editTransaction,
   renameCategory,
   setCategoryPlan,
+  splitTransaction,
+  unsplitTransaction,
 } from "./actions";
 import { ProfileHeader } from "./_components/ProfileHeader";
 import { SummaryCards } from "./_components/SummaryCards";
@@ -25,7 +27,9 @@ import { SyncButton } from "./_components/SyncButton";
 import { ProfileSettings } from "./_components/ProfileSettings";
 import { RecurringForm } from "./_components/RecurringForm";
 import { RecurringList } from "./_components/RecurringList";
+import { UpcomingRecurring } from "./_components/UpcomingRecurring";
 import { MonthNavigator } from "./_components/MonthNavigator";
+import { AccountBalances } from "./_components/AccountBalances";
 import {
   calculateBudgetSummary,
   getBudgetMonth,
@@ -96,6 +100,11 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         },
         include: {
           category: true,
+          splitLines: {
+            include: {
+              category: { select: { name: true } },
+            },
+          },
         },
       },
       recurringTransactions: {
@@ -153,6 +162,10 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     rolloverCents,
   });
 
+  const uncategorizedCount = await prisma.transaction.count({
+    where: { profileId, categoryId: null, splitLines: { none: {} } },
+  });
+
   const existingGroups = [
     ...new Set(
       profile.categories
@@ -169,6 +182,8 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
   const renameCategoryForProfile = renameCategory.bind(null, profile.id);
   const editTransactionForProfile = editTransaction.bind(null, profile.id);
   const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
+  const splitTransactionForProfile = splitTransaction.bind(null, profile.id);
+  const unsplitTransactionForProfile = unsplitTransaction.bind(null, profile.id);
   const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
   const renameProfileAction = renameProfile.bind(null, profile.id);
   const deleteProfileAction = deleteProfile.bind(null, profile.id);
@@ -202,6 +217,10 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           categoryCount={profile.categories.length}
           rolloverCents={budgetSummary.rolloverCents}
         />
+
+        <div className="mt-8">
+          <AccountBalances profileId={profile.id} />
+        </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_2fr]">
           <div className="space-y-6">
@@ -242,6 +261,8 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               categories={profile.categories}
               editAction={editTransactionForProfile}
               deleteAction={deleteTransactionForProfile}
+              splitAction={splitTransactionForProfile}
+              unsplitAction={unsplitTransactionForProfile}
             />
 
             <div className="flex flex-wrap gap-3">
@@ -252,10 +273,22 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                 Search all transactions
               </a>
               <a
+                href={`/profiles/${profileId}/uncategorized`}
+                className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+              >
+                Uncategorized inbox{uncategorizedCount > 0 ? ` (${uncategorizedCount})` : ""}
+              </a>
+              <a
                 href={`/profiles/${profileId}/reports`}
                 className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
               >
                 Reports
+              </a>
+              <a
+                href={`/profiles/${profileId}/payees`}
+                className="inline-block rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+              >
+                Manage payees
               </a>
               <a
                 href={`/api/export/${profileId}`}
@@ -264,6 +297,14 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                 Export CSV
               </a>
             </div>
+
+            <UpcomingRecurring
+              recurringTransactions={profile.recurringTransactions}
+              transactions={profile.transactions}
+              year={currentYear}
+              month={currentMonth}
+              today={new Date()}
+            />
 
             <RecurringList
               items={profile.recurringTransactions.map((r) => ({
