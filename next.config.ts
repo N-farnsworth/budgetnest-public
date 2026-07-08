@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' https://cdn.plaid.com",
+              `script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === "development" ? "'unsafe-eval'" : ""} https://cdn.plaid.com`,
               "frame-src https://cdn.plaid.com",
               "style-src 'self' 'unsafe-inline'",
               "connect-src 'self' https://*.plaid.com",
