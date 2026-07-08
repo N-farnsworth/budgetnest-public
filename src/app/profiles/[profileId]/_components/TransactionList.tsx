@@ -17,6 +17,8 @@ type TransactionListItem = {
     name: string;
   } | null;
   pending: boolean;
+  assignedBudgetYear: number | null;
+  assignedBudgetMonth: number | null;
 };
 
 type TransactionListProps = {

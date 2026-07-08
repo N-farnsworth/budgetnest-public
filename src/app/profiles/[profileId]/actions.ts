@@ -396,6 +396,18 @@ export async function editTransaction(
       ? rawNotes.trim()
       : null;
 
+  const rawBudgetMonth = formData.get("assignedBudgetMonth");
+  let assignedBudgetYear: number | null = null;
+  let assignedBudgetMonth: number | null = null;
+
+  if (typeof rawBudgetMonth === "string" && rawBudgetMonth.includes("-")) {
+    const [y, m] = rawBudgetMonth.split("-").map(Number);
+    if (y && m && m >= 1 && m <= 12) {
+      assignedBudgetYear = y;
+      assignedBudgetMonth = m;
+    }
+  }
+
   const transaction = await prisma.transaction.findFirst({
     where: {
       id: transactionId,
@@ -428,6 +440,8 @@ export async function editTransaction(
       notes,
       amountCents,
       categoryId,
+      assignedBudgetYear,
+      assignedBudgetMonth,
     },
   });
 

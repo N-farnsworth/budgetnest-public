@@ -82,7 +82,14 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       },
       transactions: {
         where: {
-          date: { gte: monthStart, lt: nextMonthStart },
+          OR: [
+            { date: { gte: monthStart, lt: nextMonthStart } },
+            {
+              assignedBudgetYear: currentYear,
+              assignedBudgetMonth: currentMonth,
+              amountCents: { gt: 0 },
+            },
+          ],
         },
         orderBy: {
           date: "desc",

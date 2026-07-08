@@ -22,6 +22,8 @@ type TransactionRowProps = {
     categoryId: string | null;
     category: { name: string } | null;
     pending: boolean;
+    assignedBudgetYear: number | null;
+    assignedBudgetMonth: number | null;
   };
   categories: CategoryOption[];
   editAction: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
@@ -116,6 +118,24 @@ export function TransactionRow({
             placeholder="Notes, optional"
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400"
           />
+
+          {!isOutflow && (
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">
+                Budget month (which month does this income fund?)
+              </label>
+              <input
+                name="assignedBudgetMonth"
+                type="month"
+                defaultValue={
+                  transaction.assignedBudgetYear && transaction.assignedBudgetMonth
+                    ? `${transaction.assignedBudgetYear}-${String(transaction.assignedBudgetMonth).padStart(2, "0")}`
+                    : toDateInputValue(transaction.date).slice(0, 7)
+                }
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none transition focus:border-emerald-400"
+              />
+            </div>
+          )}
 
           {state.error && (
             <p className="rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-300">
