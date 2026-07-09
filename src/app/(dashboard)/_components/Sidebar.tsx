@@ -50,8 +50,8 @@ export function Sidebar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
                 active
-                  ? "bg-navy-dark text-white"
-                  : "text-white/70 hover:bg-navy-light hover:text-white"
+                  ? "bg-sage-dark text-white"
+                  : "text-white/70 hover:bg-sage-light/20 hover:text-white"
               }`}
             >
               {link.label}
@@ -65,7 +65,7 @@ export function Sidebar() {
         <form action={logout}>
           <button
             type="submit"
-            className="w-full rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition-colors hover:bg-navy-light hover:text-white text-left"
+            className="w-full rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition-colors hover:bg-sage-dark-light hover:text-white text-left"
           >
             Log out
           </button>
@@ -77,12 +77,12 @@ export function Sidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="lg:hidden flex items-center justify-between bg-navy px-4 py-3">
+      <div className="lg:hidden flex items-center justify-between bg-sage-dark px-4 py-3">
         <h1 className="font-heading text-xl text-white">BudgetNest</h1>
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="text-white p-2 rounded-lg hover:bg-navy-light"
+          className="text-white p-2 rounded-lg hover:bg-sage-dark-light"
           aria-label="Toggle navigation"
         >
           <svg
@@ -117,14 +117,14 @@ export function Sidebar() {
             className="fixed inset-0 bg-black/30"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative w-64 bg-navy flex flex-col min-h-screen z-50">
+          <aside className="relative w-64 bg-sage-dark flex flex-col min-h-screen z-50">
             {navContent}
           </aside>
         </div>
       )}
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-64 bg-navy flex-col min-h-screen">
+      <aside className="hidden lg:flex w-64 bg-sage-dark flex-col min-h-screen">
         {navContent}
       </aside>
     </>
