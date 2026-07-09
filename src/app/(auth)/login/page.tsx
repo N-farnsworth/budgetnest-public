@@ -12,13 +12,13 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6">
-      <div className="w-full max-w-sm">
-        <p className="text-sm font-medium uppercase tracking-[0.3em] text-emerald-400">
+    <main className="flex min-h-screen items-center justify-center bg-cream px-6">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
+        <p className="text-sm font-medium uppercase tracking-widest text-sage">
           BudgetNest
         </p>
-        <h1 className="mt-4 text-3xl font-bold text-white">Welcome back</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <h1 className="mt-4 font-heading text-3xl text-navy">Welcome back</h1>
+        <p className="mt-2 text-sm text-text-secondary">
           Enter your household password to continue.
         </p>
         <LoginForm />

@@ -8,17 +8,17 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-      <div className="max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-        <h2 className="text-2xl font-bold">Something went wrong</h2>
+    <main className="flex min-h-screen items-center justify-center bg-cream text-text-primary">
+      <div className="max-w-md rounded-2xl border border-border bg-white p-8 text-center shadow-sm">
+        <h2 className="text-2xl font-bold text-text-primary">Something went wrong</h2>
 
-        <p className="mt-4 text-slate-300">
+        <p className="mt-4 text-text-secondary">
           {error.message || "An unexpected error occurred."}
         </p>
 
         <button
           onClick={reset}
-          className="mt-6 rounded-lg bg-emerald-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300"
+          className="mt-6 rounded-xl bg-sage px-5 py-3 font-semibold text-white transition hover:bg-sage-light"
         >
           Try again
         </button>

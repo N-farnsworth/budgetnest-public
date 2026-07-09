@@ -19,17 +19,17 @@ export default async function HomePage() {
   });
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
+    <main className="min-h-screen bg-cream">
       <section className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
-        <p className="text-sm font-medium uppercase tracking-[0.3em] text-emerald-400">
+        <p className="text-sm font-medium uppercase tracking-widest text-sage">
           BudgetNest
         </p>
 
-        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mt-4 font-heading text-4xl text-navy tracking-tight sm:text-5xl">
           Who&apos;s budgeting?
         </h1>
 
-        <p className="mt-4 text-lg text-slate-300">
+        <p className="mt-4 text-lg text-text-secondary">
           {household
             ? `${household.name} has ${household.profiles.length} budget profile${
                 household.profiles.length === 1 ? "" : "s"
@@ -42,15 +42,15 @@ export default async function HomePage() {
             <Link
               key={profile.id}
               href={`/profiles/${profile.id}`}
-              className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg transition hover:border-emerald-400 hover:bg-slate-800"
+              className="rounded-2xl border border-border bg-white p-6 shadow-sm transition hover:border-sage hover:shadow-md"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400 text-lg font-bold text-slate-950">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage text-lg font-bold text-white">
                 {profile.name.charAt(0).toUpperCase()}
               </div>
 
-              <h2 className="mt-4 text-2xl font-semibold">{profile.name}</h2>
+              <h2 className="mt-4 text-2xl font-semibold text-navy">{profile.name}</h2>
 
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-text-secondary">
                 Personal budget profile
               </p>
             </Link>

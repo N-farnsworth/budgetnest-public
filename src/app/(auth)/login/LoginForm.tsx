@@ -15,7 +15,7 @@ export function LoginForm() {
       <div>
         <label
           htmlFor="password"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-text-secondary"
         >
           Password
         </label>
@@ -25,18 +25,18 @@ export function LoginForm() {
           type="password"
           required
           autoFocus
-          className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+          className="mt-1 block w-full rounded-xl border border-border bg-white px-4 py-3 text-text-primary placeholder:text-text-tertiary outline-none focus:border-sage focus:ring-1 focus:ring-sage/30"
         />
       </div>
 
       {state.error && (
-        <p className="text-sm text-rose-400">{state.error}</p>
+        <p className="text-sm text-mauve">{state.error}</p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-emerald-500 px-4 py-2.5 font-medium text-white transition hover:bg-emerald-400 disabled:opacity-50"
+        className="w-full rounded-xl bg-sage px-4 py-3 font-semibold text-white transition hover:bg-sage-light disabled:opacity-50"
       >
         {pending ? "Logging in…" : "Log in"}
       </button>
