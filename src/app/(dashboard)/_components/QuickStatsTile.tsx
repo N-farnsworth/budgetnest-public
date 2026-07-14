@@ -1,9 +1,10 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useNumberTween } from "@/lib/use-number-tween"
 
 type QuickStatsTileProps = {
-  netWorthCents: number
+  profileId: string
   overBudgetCount: number
 }
 
@@ -15,7 +16,28 @@ function formatCents(n: number): string {
   })
 }
 
-export function QuickStatsTile({ netWorthCents, overBudgetCount }: QuickStatsTileProps) {
+export function QuickStatsTile({ profileId, overBudgetCount }: QuickStatsTileProps) {
+  const [netWorthCents, setNetWorthCents] = useState(0)
+
+  useEffect(() => {
+    async function fetchNetWorth() {
+      try {
+        const res = await fetch(`/api/plaid/${profileId}/balances`)
+        if (!res.ok) return
+        const accounts = await res.json()
+        const total = accounts.reduce((sum: number, acc: any) => {
+          const balance = acc.balanceCurrent ?? 0
+          const isDebt = acc.type === "credit" || acc.type === "loan"
+          return sum + (isDebt ? -Math.abs(balance) : balance)
+        }, 0)
+        setNetWorthCents(Math.round(total * 100))
+      } catch {
+        // silently fail
+      }
+    }
+    fetchNetWorth()
+  }, [profileId])
+
   const displayNetWorth = useNumberTween(netWorthCents, 300, formatCents)
 
   return (

@@ -224,7 +224,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         </StaggerItem>
         {/* Right column: quick stats + accounts */}
         <StaggerItem className="flex flex-col gap-4">
-          <QuickStatsTile netWorthCents={0} overBudgetCount={overBudgetCount} />
+          <QuickStatsTile profileId={profile.id} overBudgetCount={overBudgetCount} />
           <AccountsTile profileId={profile.id} />
         </StaggerItem>
       </StaggerContainer>
