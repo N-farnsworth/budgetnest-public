@@ -13,12 +13,17 @@ export function PlaidLinkButton({ profileId }: PlaidLinkButtonProps) {
 
   useEffect(() => {
     async function fetchLinkToken() {
-      const res = await fetch(`/api/plaid/${profileId}/link-token`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (data.link_token) {
-        setLinkToken(data.link_token);
+      try {
+        const res = await fetch(`/api/plaid/${profileId}/link-token`, {
+          method: "POST",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.link_token) {
+          setLinkToken(data.link_token);
+        }
+      } catch {
+        // Silently fail — button stays disabled
       }
     }
     fetchLinkToken();

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 
 interface Account {
-  id: string;
+  accountId: string;
   name: string;
-  institution?: string;
-  balance: number;
-  updatedAt: string;
+  institutionName: string | null;
+  balanceCurrent: number | null;
+  balanceAvailable: number | null;
+  type: string;
+  subtype: string | null;
 }
 
 function formatCurrency(amount: number): string {
@@ -17,11 +19,9 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-function timeAgo(dateString: string): string {
-  const diff = Date.now() - new Date(dateString).getTime();
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  if (hours < 1) return "Updated just now";
-  return `Updated ${hours}h ago`;
+function formatSubtype(type: string, subtype: string | null): string {
+  if (subtype) return `${type} · ${subtype}`;
+  return type;
 }
 
 function LoadingSkeleton() {
@@ -37,7 +37,7 @@ function LoadingSkeleton() {
   );
 }
 
-export default function AccountsTile({ profileId }: { profileId: string }) {
+export function AccountsTile({ profileId }: { profileId: string }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -69,31 +69,36 @@ export default function AccountsTile({ profileId }: { profileId: string }) {
         <p className="text-sm text-stone-400">No connected accounts</p>
       ) : (
         <div className="space-y-2">
-          {accounts.map((account) => (
-            <div
-              key={account.id}
-              className="flex items-center gap-3 p-2.5 bg-stone-50 rounded-lg"
-            >
-              <div className="w-8 h-8 bg-[#e8f0e8] rounded-lg flex items-center justify-center text-sm">
-                {account.institution
-                  ? account.institution.charAt(0).toUpperCase()
-                  : "🏦"}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{account.name}</p>
-                <p className="text-xs text-stone-400">
-                  {timeAgo(account.updatedAt)}
-                </p>
-              </div>
-              <span
-                className={
-                  account.balance < 0 ? "text-red-500" : "text-[#2d5a3a]"
-                }
+          {accounts.map((account) => {
+            const balance = account.balanceCurrent ?? 0;
+            const isDebt = account.type === "credit" || account.type === "loan";
+            const displayBalance = isDebt ? -Math.abs(balance) : balance;
+            return (
+              <div
+                key={account.accountId}
+                className="flex items-center gap-3 p-2.5 bg-stone-50 rounded-lg"
               >
-                {formatCurrency(account.balance)}
-              </span>
-            </div>
-          ))}
+                <div className="w-8 h-8 bg-[#e8f0e8] rounded-lg flex items-center justify-center text-sm">
+                  {account.institutionName
+                    ? account.institutionName.charAt(0).toUpperCase()
+                    : "🏦"}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{account.name}</p>
+                  <p className="text-xs text-stone-400">
+                    {account.institutionName ?? formatSubtype(account.type, account.subtype)}
+                  </p>
+                </div>
+                <span
+                  className={`text-sm font-medium ${
+                    displayBalance < 0 ? "text-red-500" : "text-[#2d5a3a]"
+                  }`}
+                >
+                  {formatCurrency(displayBalance)}
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

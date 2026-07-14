@@ -72,6 +72,12 @@ export async function createCategory(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+  revalidatePath(`/profiles/${profileId}/categories`);
+
+  if (formData.get("_modal") === "1") {
+    return { success: true, error: undefined };
+  }
+
   redirect(profilePath(profileId, formData));
 }
 
@@ -171,6 +177,11 @@ export async function createTransaction(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+
+  if (formData.get("_modal") === "1") {
+    return { success: true, error: undefined };
+  }
+
   redirect(profilePath(profileId, formData));
 }
 
@@ -332,6 +343,7 @@ export async function deleteCategory(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+  revalidatePath(`/profiles/${profileId}/categories`);
 }
 
 export async function editTransaction(
@@ -577,6 +589,12 @@ export async function createRecurring(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+  revalidatePath(`/profiles/${profileId}/recurring`);
+
+  if (formData.get("_modal") === "1") {
+    return { success: true, error: undefined };
+  }
+
   redirect(profilePath(profileId, formData));
 }
 
@@ -712,4 +730,5 @@ export async function deleteRecurring(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+  revalidatePath(`/profiles/${profileId}/recurring`);
 }

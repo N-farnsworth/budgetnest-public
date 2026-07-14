@@ -45,12 +45,12 @@ interface RecentTransactionsTileProps {
   profileId: string
 }
 
-export default function RecentTransactionsTile({
+export function RecentTransactionsTile({
   transactions,
   profileId,
 }: RecentTransactionsTileProps) {
   return (
-    <div className="lg:col-span-2 rounded-2xl border border-stone-200 bg-white shadow-sm p-5">
+    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5">
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-xs uppercase tracking-wide text-stone-500">
           Recent Transactions

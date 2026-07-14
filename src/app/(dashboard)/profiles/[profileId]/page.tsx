@@ -1,35 +1,17 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { renameProfile, deleteProfile } from "@/app/actions";
 import {
   createCategory,
-  createRecurring,
   createTransaction,
-  deleteCategory,
-  deleteRecurring,
-  deleteTransaction,
-  editTransaction,
-  renameCategory,
-  setCategoryPlan,
-  splitTransaction,
-  unsplitTransaction,
 } from "./actions";
-import { ProfileHeader } from "./_components/ProfileHeader";
-import { SummaryCards } from "./_components/SummaryCards";
-import { TransactionForm } from "./_components/TransactionForm";
-import { CategoryForm } from "./_components/CategoryForm";
-import { TransactionList } from "./_components/TransactionList";
-import { CategoryList } from "./_components/CategoryList";
-import { CurrentMonthPlan } from "./_components/CurrentMonthPlan";
-import { ConnectedBanks } from "./_components/ConnectedBanks";
-import { PlaidLinkButton } from "./_components/PlaidLinkButton";
-import { SyncButton } from "./_components/SyncButton";
-import { ProfileSettings } from "./_components/ProfileSettings";
-import { RecurringForm } from "./_components/RecurringForm";
-import { RecurringList } from "./_components/RecurringList";
-import { UpcomingRecurring } from "./_components/UpcomingRecurring";
-import { MonthNavigator } from "./_components/MonthNavigator";
-import { AccountBalances } from "./_components/AccountBalances";
+import { MonthPill } from "../../_components/MonthPill";
+import { BentoGrid } from "../../_components/BentoGrid";
+import { HeroTile } from "../../_components/HeroTile";
+import { AccountsTile } from "../../_components/AccountsTile";
+import { QuickStatsTile } from "../../_components/QuickStatsTile";
+import { CategoriesTile } from "../../_components/CategoriesTile";
+import { RecentTransactionsTile } from "../../_components/RecentTransactionsTile";
+import { DashboardClient } from "./_components/DashboardClient";
 import {
   calculateBudgetSummary,
   getBudgetMonth,
@@ -63,16 +45,12 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
   await generateRecurringTransactions(profileId, currentYear, currentMonth);
 
   const profile = await prisma.profile.findUnique({
-    where: {
-      id: profileId,
-    },
+    where: { id: profileId },
     include: {
       household: true,
       plaidItems: { select: { id: true, institutionName: true } },
       categories: {
-        orderBy: {
-          createdAt: "asc",
-        },
+        orderBy: { createdAt: "asc" },
         include: {
           budgetLines: {
             where: {
@@ -95,9 +73,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             },
           ],
         },
-        orderBy: {
-          date: "desc",
-        },
+        orderBy: { date: "desc" },
         include: {
           category: true,
           splitLines: {
@@ -107,14 +83,6 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           },
         },
       },
-      recurringTransactions: {
-        where: { active: true },
-        orderBy: { dayOfMonth: "asc" },
-        include: {
-          category: true,
-          _count: { select: { transactions: true } },
-        },
-      },
     },
   });
 
@@ -122,7 +90,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     notFound();
   }
 
-  // Compute rollover from previous month (planned - spent = surplus added to this month)
+  // Compute rollover from previous month
   const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
   const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
   const prevMonthStart = new Date(Date.UTC(prevYear, prevMonth - 1, 1));
@@ -175,158 +143,94 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     ),
   ];
 
+  // Derived data for tiles
+  const topCategories = profile.categories
+    .map((c) => {
+      const plannedCents = c.budgetLines[0]?.plannedCents ?? 0;
+      const spentCents = profile.transactions
+        .filter((t) => t.categoryId === c.id && t.amountCents < 0)
+        .reduce((sum, t) => sum + Math.abs(t.amountCents), 0);
+      return { name: c.name, spentCents, plannedCents };
+    })
+    .sort((a, b) => b.spentCents - a.spentCents)
+    .slice(0, 5);
+
+  const recentTransactions = profile.transactions.slice(0, 5).map((t) => ({
+    id: t.id,
+    payee: t.payee,
+    categoryName: t.category?.name ?? null,
+    amountCents: t.amountCents,
+    date: t.date.toISOString(),
+  }));
+
+  const budgetUsedPercent =
+    budgetSummary.totalPlannedCents > 0
+      ? Math.min(
+          (budgetSummary.spentThisMonthCents / budgetSummary.totalPlannedCents) * 100,
+          100,
+        )
+      : 0;
+
+  const monthElapsedPercent = Math.round(
+    (new Date().getDate() / new Date(currentYear, currentMonth, 0).getDate()) * 100,
+  );
+
+  const overBudgetCount = profile.categories.filter((c) => {
+    const planned = c.budgetLines[0]?.plannedCents ?? 0;
+    if (planned === 0) return false;
+    const spent = profile.transactions
+      .filter((t) => t.categoryId === c.id && t.amountCents < 0)
+      .reduce((sum, t) => sum + Math.abs(t.amountCents), 0);
+    return spent > planned;
+  }).length;
+
+  const monthLabel = new Date(currentYear, currentMonth - 1).toLocaleString(
+    "default",
+    { month: "long", year: "numeric" },
+  );
+
   const createTransactionForProfile = createTransaction.bind(null, profile.id);
   const createCategoryForProfile = createCategory.bind(null, profile.id);
-  const createRecurringForProfile = createRecurring.bind(null, profile.id);
-  const deleteCategoryForProfile = deleteCategory.bind(null, profile.id);
-  const deleteRecurringForProfile = deleteRecurring.bind(null, profile.id);
-  const renameCategoryForProfile = renameCategory.bind(null, profile.id);
-  const editTransactionForProfile = editTransaction.bind(null, profile.id);
-  const deleteTransactionForProfile = deleteTransaction.bind(null, profile.id);
-  const splitTransactionForProfile = splitTransaction.bind(null, profile.id);
-  const unsplitTransactionForProfile = unsplitTransaction.bind(null, profile.id);
-  const setCategoryPlanForProfile = setCategoryPlan.bind(null, profile.id);
-  const renameProfileAction = renameProfile.bind(null, profile.id);
-  const deleteProfileAction = deleteProfile.bind(null, profile.id);
 
   return (
-    <section className="mx-auto max-w-6xl">
-        <ProfileHeader
-          householdName={profile.household.name}
-          profileName={profile.name}
-        />
+    <section className="mx-auto max-w-6xl p-6 md:p-8">
+      <MonthPill year={currentYear} month={currentMonth} />
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <PlaidLinkButton profileId={profile.id} />
-          <SyncButton
-            profileId={profile.id}
-            hasLinkedAccounts={profile.plaidItems.length > 0}
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Left column: hero + categories + transactions */}
+        <div className="lg:col-span-2 flex flex-col gap-4">
+          <HeroTile
+            monthLabel={monthLabel}
+            incomeCents={budgetSummary.incomeThisMonthCents}
+            plannedCents={budgetSummary.totalPlannedCents}
+            spentCents={budgetSummary.spentThisMonthCents}
+            rolloverCents={budgetSummary.rolloverCents}
+            budgetUsedPercent={budgetUsedPercent}
+            monthElapsedPercent={monthElapsedPercent}
           />
-          <ConnectedBanks profileId={profile.id} plaidItems={profile.plaidItems} />
-        </div>
-
-        <div className="mt-8">
-          <MonthNavigator year={currentYear} month={currentMonth} />
-        </div>
-
-        <SummaryCards
-          incomeThisMonthCents={budgetSummary.incomeThisMonthCents}
-          totalPlannedCents={budgetSummary.totalPlannedCents}
-          leftToPlanCents={budgetSummary.leftToPlanCents}
-          spentThisMonthCents={budgetSummary.spentThisMonthCents}
-          categoryCount={profile.categories.length}
-          rolloverCents={budgetSummary.rolloverCents}
-        />
-
-        <div className="mt-8">
-          <AccountBalances profileId={profile.id} />
-        </div>
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_2fr]">
-          <div className="space-y-6">
-            <TransactionForm
-              categories={profile.categories}
-              year={currentYear}
-              month={currentMonth}
-              action={createTransactionForProfile}
-            />
-
-            <CategoryForm
-              year={currentYear}
-              month={currentMonth}
-              existingGroups={existingGroups}
-              action={createCategoryForProfile}
-            />
-
-            <RecurringForm
-              categories={profile.categories}
-              year={currentYear}
-              month={currentMonth}
-              action={createRecurringForProfile}
-            />
-          </div>
-
-          <div className="space-y-6">
-            <CurrentMonthPlan
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <CategoriesTile categories={topCategories} profileId={profile.id} />
+            <RecentTransactionsTile
+              transactions={recentTransactions}
               profileId={profile.id}
-              currentYear={currentYear}
-              currentMonth={currentMonth}
-              categories={profile.categories}
-              transactionsThisMonth={budgetSummary.transactionsThisMonth}
-              setCategoryPlanAction={setCategoryPlanForProfile}
-            />
-
-            <TransactionList
-              transactions={profile.transactions}
-              categories={profile.categories}
-              editAction={editTransactionForProfile}
-              deleteAction={deleteTransactionForProfile}
-              splitAction={splitTransactionForProfile}
-              unsplitAction={unsplitTransactionForProfile}
-            />
-
-            <div className="flex flex-wrap gap-3">
-              <a
-                href={`/profiles/${profileId}/transactions`}
-                className="inline-block rounded-xl border border-border bg-white px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-              >
-                Search all transactions
-              </a>
-              <a
-                href={`/profiles/${profileId}/uncategorized`}
-                className="inline-block rounded-xl border border-border bg-white px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-              >
-                Uncategorized inbox{uncategorizedCount > 0 ? ` (${uncategorizedCount})` : ""}
-              </a>
-              <a
-                href={`/profiles/${profileId}/reports`}
-                className="inline-block rounded-xl border border-border bg-white px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-              >
-                Reports
-              </a>
-              <a
-                href={`/profiles/${profileId}/payees`}
-                className="inline-block rounded-xl border border-border bg-white px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-              >
-                Manage payees
-              </a>
-              <a
-                href={`/api/export/${profileId}`}
-                className="inline-block rounded-xl border border-border bg-white px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-              >
-                Export CSV
-              </a>
-            </div>
-
-            <UpcomingRecurring
-              recurringTransactions={profile.recurringTransactions}
-              transactions={profile.transactions}
-              year={currentYear}
-              month={currentMonth}
-              today={new Date()}
-            />
-
-            <RecurringList
-              items={profile.recurringTransactions.map((r) => ({
-                ...r,
-                generatedCount: r._count.transactions,
-              }))}
-              deleteAction={deleteRecurringForProfile}
-            />
-
-            <CategoryList
-              categories={profile.categories}
-              deleteAction={deleteCategoryForProfile}
-              renameAction={renameCategoryForProfile}
-            />
-
-            <ProfileSettings
-              profileName={profile.name}
-              renameAction={renameProfileAction}
-              deleteAction={deleteProfileAction}
             />
           </div>
         </div>
+        {/* Right column: quick stats + accounts */}
+        <div className="flex flex-col gap-4">
+          <QuickStatsTile netWorthCents={0} overBudgetCount={overBudgetCount} />
+          <AccountsTile profileId={profile.id} />
+        </div>
+      </div>
+
+      <DashboardClient
+        categories={profile.categories.map((c) => ({ id: c.id, name: c.name }))}
+        existingGroups={existingGroups}
+        year={currentYear}
+        month={currentMonth}
+        createTransactionAction={createTransactionForProfile}
+        createCategoryAction={createCategoryForProfile}
+      />
     </section>
   );
 }

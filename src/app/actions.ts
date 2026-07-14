@@ -110,6 +110,7 @@ export async function renameProfile(
   });
 
   revalidatePath(`/profiles/${profileId}`);
+  revalidatePath(`/profiles/${profileId}/settings`);
   revalidatePath("/");
   return { success: true };
 }
@@ -127,6 +128,7 @@ export async function deleteProfile(profileId: string) {
     where: { id: profileId },
   });
 
+  revalidatePath(`/profiles/${profileId}/settings`);
   revalidatePath("/");
   redirect("/");
 }

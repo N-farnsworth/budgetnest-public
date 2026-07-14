@@ -7,7 +7,7 @@ interface MonthPillProps {
   month: number;
 }
 
-export default function MonthPill({ year, month }: MonthPillProps) {
+export function MonthPill({ year, month }: MonthPillProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
