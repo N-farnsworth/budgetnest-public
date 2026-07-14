@@ -12,6 +12,7 @@ import { QuickStatsTile } from "../../_components/QuickStatsTile";
 import { CategoriesTile } from "../../_components/CategoriesTile";
 import { RecentTransactionsTile } from "../../_components/RecentTransactionsTile";
 import { DashboardClient } from "./_components/DashboardClient";
+import { StaggerContainer, StaggerItem } from "../../_components/StaggerContainer";
 import {
   calculateBudgetSummary,
   getBudgetMonth,
@@ -201,9 +202,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     <section className="mx-auto max-w-6xl p-6 md:p-8">
       <MonthPill year={currentYear} month={currentMonth} />
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <StaggerContainer className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left column: hero + categories + transactions */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
+        <StaggerItem className="lg:col-span-2 flex flex-col gap-4">
           <HeroTile
             monthLabel={monthLabel}
             incomeCents={budgetSummary.incomeThisMonthCents}
@@ -220,13 +221,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
               profileId={profile.id}
             />
           </div>
-        </div>
+        </StaggerItem>
         {/* Right column: quick stats + accounts */}
-        <div className="flex flex-col gap-4">
+        <StaggerItem className="flex flex-col gap-4">
           <QuickStatsTile netWorthCents={0} overBudgetCount={overBudgetCount} />
           <AccountsTile profileId={profile.id} />
-        </div>
-      </div>
+        </StaggerItem>
+      </StaggerContainer>
 
       <DashboardClient
         categories={profile.categories.map((c) => ({ id: c.id, name: c.name }))}

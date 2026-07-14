@@ -172,7 +172,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
         onMouseLeave={() => setHovered(false)}
       >
         {/* Logo */}
-        <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-white font-bold text-sm mb-2 shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-white font-heading text-sm mb-2 shrink-0">
           B
         </div>
 
@@ -185,7 +185,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
               <Link
                 key={item.label}
                 href={navHref(item.path)}
-                className={`relative w-full h-8 rounded-lg flex items-center gap-2 px-1.5 text-white transition-colors ${
+                className={`relative w-full h-8 rounded-lg flex items-center gap-2 px-1.5 text-white active:scale-95 transition-all duration-100 ${
                   active ? "bg-white/20" : "hover:bg-white/10"
                 }`}
               >
@@ -217,7 +217,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
         <div className="mt-auto flex flex-col gap-1 w-full px-1.5">
           <Link
             href={navHref("/settings")}
-            className={`w-full h-8 rounded-lg flex items-center gap-2 px-1.5 text-white transition-colors ${
+            className={`w-full h-8 rounded-lg flex items-center gap-2 px-1.5 text-white active:scale-95 transition-all duration-100 ${
               isActive("/settings") ? "bg-white/20" : "hover:bg-white/10"
             }`}
           >
@@ -299,7 +299,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
             >
               {/* Mobile logo */}
               <div className="flex items-center gap-2 mb-4 px-1">
-                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-white font-bold text-sm">
+                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-white font-heading text-sm">
                   B
                 </div>
                 <span className="text-white font-semibold">BudgetNest</span>
@@ -314,7 +314,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
                     <Link
                       key={item.label}
                       href={navHref(item.path)}
-                      className={`relative h-10 rounded-lg flex items-center gap-3 px-2 text-white transition-colors ${
+                      className={`relative h-10 rounded-lg flex items-center gap-3 px-2 text-white active:scale-95 transition-all duration-100 ${
                         active ? "bg-white/20" : "hover:bg-white/10"
                       }`}
                     >
@@ -334,7 +334,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
               <div className="mt-auto flex flex-col gap-1">
                 <Link
                   href={navHref("/settings")}
-                  className={`h-10 rounded-lg flex items-center gap-3 px-2 text-white transition-colors ${
+                  className={`h-10 rounded-lg flex items-center gap-3 px-2 text-white active:scale-95 transition-all duration-100 ${
                     isActive("/settings") ? "bg-white/20" : "hover:bg-white/10"
                   }`}
                 >

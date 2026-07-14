@@ -59,7 +59,7 @@ export function AccountsTile({ profileId }: { profileId: string }) {
   }, [profileId]);
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5">
+    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
       <h2 className="text-xs uppercase tracking-wide text-stone-500 mb-3">
         Accounts
       </h2>
@@ -76,7 +76,7 @@ export function AccountsTile({ profileId }: { profileId: string }) {
             return (
               <div
                 key={account.accountId}
-                className="flex items-center gap-3 p-2.5 bg-[#f4efe6] rounded-lg"
+                className="flex items-center gap-3 p-2.5 bg-[#f4efe6] rounded-lg hover:bg-[#f0ebe0] transition-colors duration-150"
               >
                 <div className="w-8 h-8 bg-[#f4efe6] rounded-lg flex items-center justify-center text-sm">
                   {account.institutionName

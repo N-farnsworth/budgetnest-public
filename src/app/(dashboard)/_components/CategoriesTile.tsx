@@ -36,7 +36,7 @@ export function CategoriesTile({ categories, profileId }: CategoriesTileProps) {
   const sorted = [...categories].sort((a, b) => b.spentCents - a.spentCents).slice(0, 5)
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5">
+    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-xs uppercase tracking-wide text-stone-500">Top Categories</h3>
         <Link

@@ -50,7 +50,7 @@ export function RecentTransactionsTile({
   profileId,
 }: RecentTransactionsTileProps) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5">
+    <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-xs uppercase tracking-wide text-stone-500">
           Recent Transactions
@@ -68,7 +68,7 @@ export function RecentTransactionsTile({
           const amount = formatAmount(tx.amountCents)
 
           return (
-            <div key={tx.id} className="flex items-center gap-3 p-2 rounded-lg">
+            <div key={tx.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#f0ebe0] transition-colors duration-150">
               <div className="w-8 h-8 bg-[#faf8f5] rounded-lg flex items-center justify-center text-xs font-medium text-stone-500">
                 {tx.payee.charAt(0).toUpperCase()}
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion } from "motion/react";
 
 interface MonthPillProps {
   year: number;
@@ -39,7 +40,7 @@ export function MonthPill({ year, month }: MonthPillProps) {
         <button
           onClick={() => navigate(-1)}
           aria-label="Previous month"
-          className="text-stone-500 hover:text-stone-800 transition-colors"
+          className="text-stone-500 hover:text-stone-800 hover:bg-stone-100 active:scale-90 rounded-full p-1 transition-all duration-150"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -55,14 +56,20 @@ export function MonthPill({ year, month }: MonthPillProps) {
           </svg>
         </button>
 
-        <span className="text-sm font-medium text-stone-700 select-none">
+        <motion.span
+          key={month + "-" + year}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.2 }}
+          className="text-sm font-heading text-stone-700 select-none"
+        >
           {label} {year}
-        </span>
+        </motion.span>
 
         <button
           onClick={() => navigate(1)}
           aria-label="Next month"
-          className="text-stone-500 hover:text-stone-800 transition-colors"
+          className="text-stone-500 hover:text-stone-800 hover:bg-stone-100 active:scale-90 rounded-full p-1 transition-all duration-150"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
