@@ -71,7 +71,7 @@ export function AddCategoryModal({
           <label className="block text-sm font-medium text-stone-700 mb-1">
             Group
           </label>
-          <div className="flex gap-1 p-1 bg-stone-100 rounded-lg mb-2">
+          <div className="flex gap-1 p-1 bg-[#faf8f5] rounded-lg mb-2">
             <button
               type="button"
               onClick={() => setUseNewGroup(false)}
@@ -128,13 +128,13 @@ export function AddCategoryModal({
 
         {/* Error */}
         {state.error && (
-          <p className="text-red-500 text-sm">{state.error}</p>
+          <p className="text-[#8a6060] text-sm">{state.error}</p>
         )}
 
         {/* Submit */}
         <button
           type="submit"
-          className="w-full bg-[#2d5a3a] text-white rounded-lg py-2.5 font-medium hover:bg-[#3d6b4a] transition"
+          className="w-full bg-[#8a956b] text-white rounded-lg py-2.5 font-medium hover:bg-[#6b7a4b] transition"
         >
           Add Category
         </button>

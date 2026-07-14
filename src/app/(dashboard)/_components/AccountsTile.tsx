@@ -30,7 +30,7 @@ function LoadingSkeleton() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="h-12 bg-stone-100 rounded-lg animate-pulse"
+          className="h-12 bg-[#faf8f5] rounded-lg animate-pulse"
         />
       ))}
     </div>
@@ -76,9 +76,9 @@ export function AccountsTile({ profileId }: { profileId: string }) {
             return (
               <div
                 key={account.accountId}
-                className="flex items-center gap-3 p-2.5 bg-stone-50 rounded-lg"
+                className="flex items-center gap-3 p-2.5 bg-[#f4efe6] rounded-lg"
               >
-                <div className="w-8 h-8 bg-[#e8f0e8] rounded-lg flex items-center justify-center text-sm">
+                <div className="w-8 h-8 bg-[#f4efe6] rounded-lg flex items-center justify-center text-sm">
                   {account.institutionName
                     ? account.institutionName.charAt(0).toUpperCase()
                     : "🏦"}
@@ -91,7 +91,7 @@ export function AccountsTile({ profileId }: { profileId: string }) {
                 </div>
                 <span
                   className={`text-sm font-medium ${
-                    displayBalance < 0 ? "text-red-500" : "text-[#2d5a3a]"
+                    displayBalance < 0 ? "text-[#8a6060]" : "text-[#8a956b]"
                   }`}
                 >
                   {formatCurrency(displayBalance)}

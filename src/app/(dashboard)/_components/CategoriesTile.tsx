@@ -18,10 +18,10 @@ function ProgressBar({ percentage, overBudget }: { percentage: number; overBudge
   const { ref } = useProgressBar(Math.min(percentage, 100))
 
   return (
-    <div className="h-2 bg-stone-100 rounded-full mt-1">
+    <div className="h-2 bg-[#faf8f5] rounded-full mt-1">
       <div
         ref={ref}
-        className={`h-full rounded-full ${overBudget ? "bg-red-500" : "bg-[#5a8a6a]"}`}
+        className={`h-full rounded-full ${overBudget ? "bg-[#8a6060]" : "bg-[#8a956b]"}`}
         style={{ width: "0%" }}
       />
     </div>
@@ -41,7 +41,7 @@ export function CategoriesTile({ categories, profileId }: CategoriesTileProps) {
         <h3 className="text-xs uppercase tracking-wide text-stone-500">Top Categories</h3>
         <Link
           href={`/profiles/${profileId}/categories`}
-          className="text-xs text-[#5a8a6a] hover:underline"
+          className="text-xs text-[#8a956b] hover:underline"
         >
           View all
         </Link>
@@ -53,10 +53,10 @@ export function CategoriesTile({ categories, profileId }: CategoriesTileProps) {
           return (
             <div key={cat.name}>
               <div className="flex justify-between text-sm">
-                <span className={overBudget ? "text-red-500" : "text-stone-700"}>
+                <span className={overBudget ? "text-[#8a6060]" : "text-stone-700"}>
                   {cat.name}
                 </span>
-                <span className={overBudget ? "text-red-500 text-xs" : "text-stone-400 text-xs"}>
+                <span className={overBudget ? "text-[#8a6060] text-xs" : "text-stone-400 text-xs"}>
                   {formatDollars(cat.spentCents)} / {formatDollars(cat.plannedCents)}
                   {overBudget ? " — over!" : ""}
                 </span>

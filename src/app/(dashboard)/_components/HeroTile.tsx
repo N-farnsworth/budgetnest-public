@@ -30,7 +30,7 @@ export function HeroTile({
   const leftToSpend = incomeCents + rolloverCents - spentCents
 
   return (
-    <div className="bg-gradient-to-br from-[#3d6b4a] to-[#5a8a6a] rounded-2xl p-6 text-white flex items-center justify-between">
+    <div className="bg-gradient-to-br from-[#6b7a4b] to-[#8a956b] rounded-2xl p-6 text-white flex items-center justify-between">
       <div>
         <p className="text-xs uppercase tracking-wide opacity-70">{monthLabel}</p>
         <p className="text-3xl font-bold mt-1">{formatDollars(leftToSpend)}</p>

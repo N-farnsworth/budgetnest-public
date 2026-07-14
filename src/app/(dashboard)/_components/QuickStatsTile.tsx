@@ -22,11 +22,11 @@ export function QuickStatsTile({ netWorthCents, overBudgetCount }: QuickStatsTil
     <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5 flex flex-col justify-center gap-4">
       <div>
         <p className="text-xs uppercase tracking-wide text-stone-500">Net Worth</p>
-        <p className="text-xl font-bold text-[#2d5a3a] mt-1">{displayNetWorth}</p>
+        <p className="text-xl font-bold text-[#8a956b] mt-1">{displayNetWorth}</p>
       </div>
       <div>
         <p className="text-xs uppercase tracking-wide text-stone-500">Over Budget</p>
-        <p className={`text-xl font-bold mt-1 ${overBudgetCount > 0 ? "text-red-500" : "text-[#2d5a3a]"}`}>
+        <p className={`text-xl font-bold mt-1 ${overBudgetCount > 0 ? "text-[#8a6060]" : "text-[#8a956b]"}`}>
           {overBudgetCount}
         </p>
       </div>

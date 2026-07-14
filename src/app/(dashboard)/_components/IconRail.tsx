@@ -164,7 +164,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
     <>
       {/* Desktop rail */}
       <motion.aside
-        className="hidden md:flex flex-col h-screen fixed left-0 top-0 items-center bg-[#2d5a3a] py-4 gap-1 z-20"
+        className="hidden md:flex flex-col h-screen fixed left-0 top-0 items-center bg-[#8a956b] py-4 gap-1 z-20"
         initial={{ width: 44 }}
         animate={{ width: expanded ? 160 : 44 }}
         transition={railExpand}
@@ -193,7 +193,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
                   <Icon />
                 </span>
                 {item.label === "Uncategorized" && uncategorizedCount && uncategorizedCount > 0 && (
-                  <span className="absolute top-1 left-6 w-2 h-2 rounded-full bg-red-400" />
+                  <span className="absolute top-1 left-6 w-2 h-2 rounded-full bg-[#8a6060]" />
                 )}
                 <AnimatePresence>
                   {expanded && (
@@ -266,7 +266,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
       </motion.aside>
 
       {/* Mobile top bar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-12 bg-[#2d5a3a] flex items-center justify-between px-4 z-20">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-12 bg-[#8a956b] flex items-center justify-between px-4 z-20">
         <span className="text-white font-semibold text-sm">BudgetNest</span>
         <button
           type="button"
@@ -291,7 +291,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              className="md:hidden fixed top-0 left-0 bottom-0 w-64 bg-[#2d5a3a] z-40 flex flex-col py-4 px-3"
+              className="md:hidden fixed top-0 left-0 bottom-0 w-64 bg-[#8a956b] z-40 flex flex-col py-4 px-3"
               initial={{ x: "-100%" }}
               animate={{ x: "0" }}
               exit={{ x: "-100%" }}
@@ -323,7 +323,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
                       </span>
                       <span className="text-sm text-white/90">{item.label}</span>
                       {item.label === "Uncategorized" && uncategorizedCount && uncategorizedCount > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-red-400 ml-auto" />
+                        <span className="w-2 h-2 rounded-full bg-[#8a6060] ml-auto" />
                       )}
                     </Link>
                   );

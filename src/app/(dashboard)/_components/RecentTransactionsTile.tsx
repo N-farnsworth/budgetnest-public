@@ -27,9 +27,9 @@ function formatAmount(cents: number): { text: string; className: string } {
   })
 
   if (cents < 0) {
-    return { text: `-${formatted}`, className: "text-red-500" }
+    return { text: `-${formatted}`, className: "text-[#8a6060]" }
   }
-  return { text: `+${formatted}`, className: "text-[#2d5a3a]" }
+  return { text: `+${formatted}`, className: "text-[#8a956b]" }
 }
 
 interface Transaction {
@@ -57,7 +57,7 @@ export function RecentTransactionsTile({
         </h3>
         <Link
           href={`/profiles/${profileId}/transactions`}
-          className="text-xs text-[#5a8a6a]"
+          className="text-xs text-[#8a956b]"
         >
           View all &rarr;
         </Link>
@@ -69,7 +69,7 @@ export function RecentTransactionsTile({
 
           return (
             <div key={tx.id} className="flex items-center gap-3 p-2 rounded-lg">
-              <div className="w-8 h-8 bg-stone-100 rounded-lg flex items-center justify-center text-xs font-medium text-stone-500">
+              <div className="w-8 h-8 bg-[#faf8f5] rounded-lg flex items-center justify-center text-xs font-medium text-stone-500">
                 {tx.payee.charAt(0).toUpperCase()}
               </div>
 

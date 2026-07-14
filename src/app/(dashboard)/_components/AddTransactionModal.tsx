@@ -53,7 +53,7 @@ export function AddTransactionModal({
     <ModalShell open={open} onClose={onClose} title="Add Transaction">
       <form key={formKey} action={formAction} className="space-y-4">
         {/* Type toggle */}
-        <div className="flex gap-1 p-1 bg-stone-100 rounded-lg">
+        <div className="flex gap-1 p-1 bg-[#faf8f5] rounded-lg">
           <button
             type="button"
             onClick={() => setIsExpense(true)}
@@ -164,13 +164,13 @@ export function AddTransactionModal({
 
         {/* Error */}
         {state.error && (
-          <p className="text-red-500 text-sm">{state.error}</p>
+          <p className="text-[#8a6060] text-sm">{state.error}</p>
         )}
 
         {/* Submit */}
         <button
           type="submit"
-          className="w-full bg-[#2d5a3a] text-white rounded-lg py-2.5 font-medium hover:bg-[#3d6b4a] transition"
+          className="w-full bg-[#8a956b] text-white rounded-lg py-2.5 font-medium hover:bg-[#6b7a4b] transition"
         >
           Add Transaction
         </button>

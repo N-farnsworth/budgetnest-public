@@ -78,7 +78,7 @@ export function DualRing({
             cy={center}
             r={innerRadius}
             fill="none"
-            stroke="#c4dbb0"
+            stroke="#e8bfb8"
             strokeWidth={7}
             strokeDasharray={innerCircumference}
             strokeDashoffset={innerCircumference}
@@ -116,11 +116,11 @@ export function DualRing({
           className="absolute -bottom-16 left-1/2 -translate-x-1/2 bg-white text-stone-700 rounded-lg shadow-lg px-3 py-2 text-xs whitespace-nowrap z-10"
         >
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-white border-2 border-[#5a8a6a]" />
+            <span className="w-2 h-2 rounded-full bg-white border-2 border-[#8a956b]" />
             <span>{Math.round(outerPercent)}% {outerLabel}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#c4dbb0]" />
+            <span className="w-2 h-2 rounded-full bg-[#e8bfb8]" />
             <span>{Math.round(innerPercent)}% {innerLabel}</span>
           </div>
         </motion.div>

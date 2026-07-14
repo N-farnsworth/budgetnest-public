@@ -30,7 +30,7 @@ export function DashboardClient({
       <div className="fixed bottom-6 right-6 z-30 flex flex-col gap-2 items-end">
         <button
           onClick={() => setShowTransaction(true)}
-          className="bg-[#2d5a3a] text-white rounded-full w-14 h-14 shadow-lg hover:bg-[#3d6b4a] transition flex items-center justify-center text-2xl"
+          className="bg-[#8a956b] text-white rounded-full w-14 h-14 shadow-lg hover:bg-[#6b7a4b] transition flex items-center justify-center text-2xl"
           title="Add transaction"
         >
           +

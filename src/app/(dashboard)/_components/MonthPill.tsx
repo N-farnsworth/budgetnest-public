@@ -34,7 +34,7 @@ export function MonthPill({ year, month }: MonthPillProps) {
   }
 
   return (
-    <div className="sticky top-0 z-10 backdrop-blur-sm bg-[#faf9f6]/80 py-3">
+    <div className="sticky top-0 z-10 backdrop-blur-sm bg-[#f0ebe0]/80 py-3">
       <div className="max-w-fit mx-auto flex items-center gap-3 rounded-full bg-white border border-stone-200 px-4 py-2 shadow-sm">
         <button
           onClick={() => navigate(-1)}

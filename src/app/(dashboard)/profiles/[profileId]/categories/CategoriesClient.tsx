@@ -42,7 +42,7 @@ export function CategoriesClient({
         <h1 className="text-xl font-semibold">Categories</h1>
         <button
           onClick={() => setModalOpen(true)}
-          className="bg-[#2d5a3a] text-white rounded-lg px-4 py-2 text-sm hover:bg-[#3d6b4a] transition"
+          className="bg-[#8a956b] text-white rounded-lg px-4 py-2 text-sm hover:bg-[#6b7a4b] transition"
         >
           Add Category
         </button>
