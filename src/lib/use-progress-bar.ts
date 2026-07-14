@@ -4,7 +4,7 @@ import { useRef, useState, useCallback, useEffect } from "react"
 import { animate } from "animejs"
 import { useReducedMotion } from "./use-reduced-motion"
 
-export function useProgressBar(percentage: number, duration = 500) {
+export function useProgressBar(percentage: number, duration = 500, delay = 0) {
   const reducedMotion = useReducedMotion()
   const [hasAnimated, setHasAnimated] = useState(false)
   const elementRef = useRef<HTMLDivElement | null>(null)
@@ -37,6 +37,7 @@ export function useProgressBar(percentage: number, duration = 500) {
             animate(node, {
               width: ["0%", percentage + "%"],
               duration,
+              delay,
               ease: "outCubic",
             })
             setHasAnimated(true)

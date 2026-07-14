@@ -202,7 +202,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     <section className="mx-auto max-w-6xl p-6 md:p-8">
       <MonthPill year={currentYear} month={currentMonth} />
 
-      <StaggerContainer className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <StaggerContainer key={`${currentYear}-${currentMonth}`} className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left column: hero + categories + transactions */}
         <StaggerItem className="lg:col-span-2 flex flex-col gap-4">
           <HeroTile

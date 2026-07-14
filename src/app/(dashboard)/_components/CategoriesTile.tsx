@@ -14,11 +14,11 @@ type CategoriesTileProps = {
   profileId: string
 }
 
-function ProgressBar({ percentage, overBudget }: { percentage: number; overBudget: boolean }) {
-  const { ref } = useProgressBar(Math.min(percentage, 100))
+function ProgressBar({ percentage, overBudget, delay }: { percentage: number; overBudget: boolean; delay: number }) {
+  const { ref } = useProgressBar(Math.min(percentage, 100), 500, delay)
 
   return (
-    <div className="h-2 bg-[#faf8f5] rounded-full mt-1">
+    <div className="h-2 bg-[#faf8f5] rounded-full mt-1 overflow-hidden">
       <div
         ref={ref}
         className={`h-full rounded-full ${overBudget ? "bg-[#8a6060]" : "bg-[#8a956b]"}`}
@@ -47,7 +47,7 @@ export function CategoriesTile({ categories, profileId }: CategoriesTileProps) {
         </Link>
       </div>
       <div className="space-y-3">
-        {sorted.map((cat) => {
+        {sorted.map((cat, idx) => {
           const percentage = cat.plannedCents > 0 ? (cat.spentCents / cat.plannedCents) * 100 : 0
           const overBudget = cat.spentCents > cat.plannedCents && cat.plannedCents > 0
           return (
@@ -61,7 +61,7 @@ export function CategoriesTile({ categories, profileId }: CategoriesTileProps) {
                   {overBudget ? " — over!" : ""}
                 </span>
               </div>
-              <ProgressBar percentage={percentage} overBudget={overBudget} />
+              <ProgressBar percentage={percentage} overBudget={overBudget} delay={idx * 100} />
             </div>
           )
         })}

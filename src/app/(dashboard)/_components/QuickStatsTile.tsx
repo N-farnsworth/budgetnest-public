@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useNumberTween } from "@/lib/use-number-tween"
+import { useEffect, useState, useRef, useCallback } from "react"
+import { animate } from "animejs"
 
 type QuickStatsTileProps = {
   profileId: string
@@ -16,8 +16,33 @@ function formatCents(n: number): string {
   })
 }
 
+function useCountUp(target: number | null): string {
+  const [display, setDisplay] = useState("—")
+  const objRef = useRef({ value: 0 })
+  const hasAnimated = useRef(false)
+
+  useEffect(() => {
+    if (target === null) return
+
+    if (!hasAnimated.current) {
+      hasAnimated.current = true
+      objRef.current.value = 0
+      animate(objRef.current, {
+        value: target,
+        duration: 800,
+        ease: "outCubic",
+        onUpdate: () => setDisplay(formatCents(Math.round(objRef.current.value))),
+      })
+    } else {
+      setDisplay(formatCents(target))
+    }
+  }, [target])
+
+  return display
+}
+
 export function QuickStatsTile({ profileId, overBudgetCount }: QuickStatsTileProps) {
-  const [netWorthCents, setNetWorthCents] = useState(0)
+  const [netWorthCents, setNetWorthCents] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchNetWorth() {
@@ -38,7 +63,7 @@ export function QuickStatsTile({ profileId, overBudgetCount }: QuickStatsTilePro
     fetchNetWorth()
   }, [profileId])
 
-  const displayNetWorth = useNumberTween(netWorthCents, 300, formatCents)
+  const displayNetWorth = useCountUp(netWorthCents)
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-5 flex flex-col justify-center gap-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
