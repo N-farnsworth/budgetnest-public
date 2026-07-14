@@ -169,7 +169,12 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           (budgetSummary.spentThisMonthCents / budgetSummary.totalPlannedCents) * 100,
           100,
         )
-      : 0;
+      : budgetSummary.incomeThisMonthCents > 0
+        ? Math.min(
+            (budgetSummary.spentThisMonthCents / budgetSummary.incomeThisMonthCents) * 100,
+            100,
+          )
+        : 0;
 
   const monthElapsedPercent = Math.round(
     (new Date().getDate() / new Date(currentYear, currentMonth, 0).getDate()) * 100,

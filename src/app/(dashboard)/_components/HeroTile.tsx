@@ -43,6 +43,8 @@ export function HeroTile({
       <DualRing
         outerPercent={budgetUsedPercent}
         innerPercent={monthElapsedPercent}
+        outerLabel={plannedCents > 0 ? "of budget spent" : "of income spent"}
+        innerLabel="of month elapsed"
         size={120}
       />
     </div>
