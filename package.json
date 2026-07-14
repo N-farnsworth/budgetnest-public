@@ -12,8 +12,10 @@
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "animejs": "^4.5.0",
     "bcryptjs": "^3.0.3",
     "iron-session": "^8.0.4",
+    "motion": "^12.42.2",
     "next": "16.2.10",
     "pino": "^10.3.1",
     "plaid": "^43.0.0",

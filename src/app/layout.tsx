@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Nunito_Sans, DM_Serif_Display, Geist_Mono } from "next/font/google";
+import { MotionProvider } from "./_providers/MotionProvider";
 import "./globals.css";
 
 const nunitoSans = Nunito_Sans({
@@ -35,7 +36,7 @@ export default function RootLayout({
       className={`${nunitoSans.variable} ${dmSerifDisplay.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
