@@ -263,6 +263,44 @@ export async function setCategoryPlan(
   redirect(profilePath(profileId, formData));
 }
 
+export async function assignToCategory(
+  profileId: string,
+  categoryId: string,
+  plannedCents: number,
+  year: number,
+  month: number,
+): Promise<void> {
+  "use server";
+
+  const category = await prisma.category.findFirst({
+    where: { id: categoryId, profileId },
+  });
+  if (!category) return;
+
+  await prisma.$transaction(async (tx) => {
+    const budgetMonth = await tx.budgetMonth.upsert({
+      where: {
+        profileId_year_month: { profileId, year, month },
+      },
+      update: {},
+      create: { profileId, year, month },
+    });
+
+    await tx.budgetLine.upsert({
+      where: {
+        budgetMonthId_categoryId: {
+          budgetMonthId: budgetMonth.id,
+          categoryId,
+        },
+      },
+      update: { plannedCents },
+      create: { budgetMonthId: budgetMonth.id, categoryId, plannedCents },
+    });
+  });
+
+  revalidatePath(`/profiles/${profileId}`);
+}
+
 export async function renameCategory(
   profileId: string,
   categoryId: string,

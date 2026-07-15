@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   createCategory,
   createTransaction,
+  assignToCategory,
 } from "./actions";
 import { MonthPill } from "../../_components/MonthPill";
 import { BentoGrid } from "../../_components/BentoGrid";
@@ -173,10 +174,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       const spentCents = profile.transactions
         .filter((t) => t.categoryId === c.id && t.amountCents < 0)
         .reduce((sum, t) => sum + Math.abs(t.amountCents), 0);
-      return { name: c.name, spentCents, plannedCents };
+      return { id: c.id, name: c.name, spentCents, plannedCents };
     })
-    .sort((a, b) => b.spentCents - a.spentCents)
-    .slice(0, 5);
+    .sort((a, b) => b.spentCents - a.spentCents);
 
   const recentTransactions = profile.transactions.slice(0, 5).map((t) => ({
     id: t.id,
@@ -245,7 +245,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             monthElapsedPercent={monthElapsedPercent}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <CategoriesTile categories={topCategories} profileId={profile.id} />
+            <CategoriesTile
+              categories={topCategories}
+              profileId={profile.id}
+              year={currentYear}
+              month={currentMonth}
+              assignAction={assignToCategory.bind(null, profile.id)}
+            />
             <RecentTransactionsTile
               transactions={recentTransactions}
               profileId={profile.id}
