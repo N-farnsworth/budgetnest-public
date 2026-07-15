@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatCents } from "@/lib/money";
+import { SpendingChart } from "@/app/(dashboard)/_components/SpendingChart";
 
 export const dynamic = "force-dynamic";
 
@@ -140,6 +141,15 @@ export default async function ReportsPage({ params }: Props) {
           Back to Budget
         </a>
       </div>
+
+      {/* Spending Trends */}
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-text-primary">Spending Trends</h2>
+        <p className="mt-1 text-sm text-text-secondary">Last 6 months of total spending.</p>
+        <div className="mt-4">
+          <SpendingChart profileId={profileId} />
+        </div>
+      </section>
 
       {/* Spending by Category - Current Month */}
       <section className="mt-10">

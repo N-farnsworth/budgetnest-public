@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { railExpand } from "@/lib/motion-variants";
 import { logout } from "@/app/(auth)/actions";
+import ThemeToggle from "./ThemeToggle";
 
 interface IconRailProps {
   uncategorizedCount?: number;
@@ -132,6 +133,19 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
   const [hovered, setHovered] = useState(false);
   const [canHover, setCanHover] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [uncatCount, setUncatCount] = useState(0);
+
+  useEffect(() => {
+    if (!profileId) return;
+    let cancelled = false;
+    fetch(`/api/uncategorized-count/${profileId}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!cancelled && data) setUncatCount(data.count);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [profileId, pathname]);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover)");
@@ -192,8 +206,10 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
                 <span className="w-5 h-5 shrink-0 flex items-center justify-center">
                   <Icon />
                 </span>
-                {item.label === "Uncategorized" && uncategorizedCount && uncategorizedCount > 0 && (
-                  <span className="absolute top-1 left-6 w-2 h-2 rounded-full bg-[#8a6060]" />
+                {item.label === "Uncategorized" && uncatCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] bg-red-400 text-white text-[9px] rounded-full flex items-center justify-center px-0.5">
+                    {uncatCount > 99 ? "99+" : uncatCount}
+                  </span>
                 )}
                 <AnimatePresence>
                   {expanded && (
@@ -215,6 +231,8 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
 
         {/* Bottom section */}
         <div className="mt-auto flex flex-col gap-1 w-full px-1.5">
+          <ThemeToggle />
+
           <Link
             href={navHref("/settings")}
             className={`w-full h-8 rounded-lg flex items-center gap-2 px-1.5 text-white active:scale-95 transition-all duration-100 ${
@@ -322,8 +340,10 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
                         <Icon />
                       </span>
                       <span className="text-sm text-white/90">{item.label}</span>
-                      {item.label === "Uncategorized" && uncategorizedCount && uncategorizedCount > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-[#8a6060] ml-auto" />
+                      {item.label === "Uncategorized" && uncatCount > 0 && (
+                        <span className="min-w-[14px] h-[14px] bg-red-400 text-white text-[9px] rounded-full flex items-center justify-center px-0.5 ml-auto">
+                          {uncatCount > 99 ? "99+" : uncatCount}
+                        </span>
                       )}
                     </Link>
                   );
@@ -332,6 +352,8 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
 
               {/* Mobile bottom */}
               <div className="mt-auto flex flex-col gap-1">
+                <ThemeToggle />
+
                 <Link
                   href={navHref("/settings")}
                   className={`h-10 rounded-lg flex items-center gap-3 px-2 text-white active:scale-95 transition-all duration-100 ${

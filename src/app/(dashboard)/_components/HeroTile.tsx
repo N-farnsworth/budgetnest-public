@@ -8,6 +8,9 @@ type HeroTileProps = {
   rolloverCents: number
   budgetUsedPercent: number
   monthElapsedPercent: number
+  dailyAverageCents: number
+  projectedSpentCents: number
+  daysRemaining: number
 }
 
 function formatDollars(cents: number): string {
@@ -26,6 +29,9 @@ export function HeroTile({
   rolloverCents,
   budgetUsedPercent,
   monthElapsedPercent,
+  dailyAverageCents,
+  projectedSpentCents,
+  daysRemaining,
 }: HeroTileProps) {
   const leftToSpend = incomeCents + rolloverCents - spentCents
 
@@ -38,6 +44,19 @@ export function HeroTile({
         <p className="text-xs opacity-60 mt-3">
           Income: {formatDollars(incomeCents)} · Planned: {formatDollars(plannedCents)}
           {rolloverCents > 0 ? ` · Rollover: +${formatDollars(rolloverCents)}` : ""}
+        </p>
+        <p className={`text-xs mt-2 ${
+          projectedSpentCents > plannedCents && plannedCents > 0
+            ? "text-amber-200/80"
+            : projectedSpentCents > incomeCents
+              ? "text-amber-200/80"
+              : "text-green-200/80"
+        }`}>
+          {projectedSpentCents > plannedCents && plannedCents > 0
+            ? `At this pace, you'll exceed budget by ${formatDollars(projectedSpentCents - plannedCents)}`
+            : projectedSpentCents > incomeCents
+              ? `At this pace, you'll spend ${formatDollars(projectedSpentCents)} this month`
+              : `On track — ~${formatDollars(dailyAverageCents)}/day, ${daysRemaining} days left`}
         </p>
       </div>
       <DualRing

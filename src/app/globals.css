@@ -51,3 +51,40 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
 }
+
+[data-theme="dark"] {
+  --color-sage: #a8b88c;
+  --color-sage-light: #b8c89c;
+  --color-sage-dark: #8a956b;
+
+  --color-mauve: #c08888;
+  --color-mauve-light: #d0a0a0;
+
+  --color-cream: #1a1d1a;
+  --color-cream-dark: #151815;
+
+  --color-navy: #7a9ab0;
+  --color-navy-light: #8aaac0;
+  --color-navy-dark: #6a8aa0;
+
+  --color-blush: #a06068;
+  --color-blush-light: #b07078;
+
+  --color-tan: #c4a86b;
+  --color-tan-light: #d4c08b;
+
+  --color-surface: #242824;
+  --color-surface-alt: #2a2e2a;
+
+  --color-border: #3a3e3a;
+  --color-border-emphasis: #8a7a4b;
+
+  --color-text-primary: #e8e4dc;
+  --color-text-secondary: #a8a898;
+  --color-text-tertiary: #787870;
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--color-cream);
+  color: var(--color-text-primary);
+}

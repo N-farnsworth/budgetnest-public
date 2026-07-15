@@ -12,7 +12,10 @@ import { QuickStatsTile } from "../../_components/QuickStatsTile";
 import { CategoriesTile } from "../../_components/CategoriesTile";
 import { RecentTransactionsTile } from "../../_components/RecentTransactionsTile";
 import { DashboardClient } from "./_components/DashboardClient";
+import { SavingsGoalRing } from "../../_components/SavingsGoalRing";
 import { StaggerContainer, StaggerItem } from "../../_components/StaggerContainer";
+import { BillCalendar } from "../../_components/BillCalendar";
+import TileCard from "../../_components/TileCard";
 import {
   calculateBudgetSummary,
   getBudgetMonth,
@@ -144,6 +147,25 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     ),
   ];
 
+  // Recurring bills for calendar
+  const recurringTransactions = await prisma.recurringTransaction.findMany({
+    where: { profileId, active: true },
+    select: { id: true, dayOfMonth: true, payee: true, amountCents: true },
+  });
+
+  const paidRecurringIds = new Set(
+    profile.transactions
+      .filter((t) => t.recurringTransactionId !== null)
+      .map((t) => t.recurringTransactionId!),
+  );
+
+  const bills = recurringTransactions.map((r) => ({
+    dayOfMonth: r.dayOfMonth,
+    payee: r.payee,
+    amountCents: r.amountCents,
+    isPaid: paidRecurringIds.has(r.id),
+  }));
+
   // Derived data for tiles
   const topCategories = profile.categories
     .map((c) => {
@@ -181,6 +203,14 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     (new Date().getDate() / new Date(currentYear, currentMonth, 0).getDate()) * 100,
   );
 
+  const currentDayOfMonth = new Date().getDate();
+  const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+  const dailyAverageCents = currentDayOfMonth > 0
+    ? Math.round(budgetSummary.spentThisMonthCents / currentDayOfMonth)
+    : 0;
+  const projectedSpentCents = Math.round(dailyAverageCents * daysInMonth);
+  const daysRemaining = daysInMonth - currentDayOfMonth;
+
   const overBudgetCount = profile.categories.filter((c) => {
     const planned = c.budgetLines[0]?.plannedCents ?? 0;
     if (planned === 0) return false;
@@ -213,6 +243,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             rolloverCents={budgetSummary.rolloverCents}
             budgetUsedPercent={budgetUsedPercent}
             monthElapsedPercent={monthElapsedPercent}
+            dailyAverageCents={dailyAverageCents}
+            projectedSpentCents={projectedSpentCents}
+            daysRemaining={daysRemaining}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CategoriesTile categories={topCategories} profileId={profile.id} />
@@ -222,12 +255,24 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             />
           </div>
         </StaggerItem>
-        {/* Right column: quick stats + accounts */}
+        {/* Right column: quick stats + savings goal + accounts */}
         <StaggerItem className="flex flex-col gap-4">
           <QuickStatsTile profileId={profile.id} overBudgetCount={overBudgetCount} />
+          <SavingsGoalRing
+            profileId={profile.id}
+            currentSavingsCents={Math.max(0, budgetSummary.incomeThisMonthCents - budgetSummary.spentThisMonthCents)}
+          />
           <AccountsTile profileId={profile.id} />
         </StaggerItem>
       </StaggerContainer>
+
+      {bills.length > 0 && (
+        <div className="mt-4">
+          <TileCard title="Upcoming Bills">
+            <BillCalendar bills={bills} currentDay={currentDayOfMonth} />
+          </TileCard>
+        </div>
+      )}
 
       <DashboardClient
         categories={profile.categories.map((c) => ({ id: c.id, name: c.name }))}

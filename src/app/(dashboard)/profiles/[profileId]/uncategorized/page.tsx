@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { categorizeTransaction } from "./actions";
 import { CategorizeRow } from "./CategorizeRow";
+import { QuickCategorize } from "./QuickCategorize";
+import { ModeToggle } from "./ModeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -40,18 +42,28 @@ export default async function UncategorizedPage({ params }: UncategorizedPagePro
     include: { category: true },
   });
 
+  const quickTransactions = transactions.map((txn) => ({
+    id: txn.id,
+    payee: txn.payee,
+    amountCents: txn.amountCents,
+    date: txn.date,
+  }));
+
   return (
-    <>
+    <ModeToggle>
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-2xl text-navy">
           {transactions.length} uncategorized transaction{transactions.length !== 1 ? "s" : ""}
         </h1>
-        <a
-          href={`/profiles/${profileId}`}
-          className="rounded-xl border border-border px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
-        >
-          Back to budget
-        </a>
+        <div className="flex items-center gap-3">
+          {transactions.length > 0 && <ModeToggle.Buttons />}
+          <a
+            href={`/profiles/${profileId}`}
+            className="rounded-xl border border-border px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
+          >
+            Back to budget
+          </a>
+        </div>
       </div>
 
       {transactions.length === 0 ? (
@@ -59,20 +71,31 @@ export default async function UncategorizedPage({ params }: UncategorizedPagePro
           <p className="text-text-secondary">All transactions are categorized. Nice work!</p>
         </div>
       ) : (
-        <div className="mt-8 rounded-xl border border-border bg-white shadow-sm">
-          {transactions.map((txn) => {
-            const action = categorizeTransaction.bind(null, profileId, txn.id);
-            return (
-              <CategorizeRow
-                key={txn.id}
-                transaction={txn}
-                categories={profile.categories}
-                action={action}
-              />
-            );
-          })}
+        <div className="mt-8">
+          <ModeToggle.Quick>
+            <QuickCategorize
+              transactions={quickTransactions}
+              categories={profile.categories}
+              profileId={profileId}
+            />
+          </ModeToggle.Quick>
+          <ModeToggle.Detailed>
+            <div className="rounded-xl border border-border bg-white shadow-sm">
+              {transactions.map((txn) => {
+                const action = categorizeTransaction.bind(null, profileId, txn.id);
+                return (
+                  <CategorizeRow
+                    key={txn.id}
+                    transaction={txn}
+                    categories={profile.categories}
+                    action={action}
+                  />
+                );
+              })}
+            </div>
+          </ModeToggle.Detailed>
         </div>
       )}
-    </>
+    </ModeToggle>
   );
 }
