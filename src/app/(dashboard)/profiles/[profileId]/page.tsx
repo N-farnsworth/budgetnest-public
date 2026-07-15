@@ -178,6 +178,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     })
     .sort((a, b) => b.spentCents - a.spentCents);
 
+  // Total "committed" = max(assigned, spent) per category
+  // Spending counts as implicit assignment — money is gone whether you planned it or not
+  const totalCommittedCents = topCategories.reduce(
+    (sum, c) => sum + Math.max(c.plannedCents, c.spentCents),
+    0,
+  );
+
   const recentTransactions = profile.transactions.slice(0, 5).map((t) => ({
     id: t.id,
     payee: t.payee,
