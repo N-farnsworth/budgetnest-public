@@ -62,8 +62,4 @@ function DetailedSlot({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export const ModeToggle = Object.assign(ModeToggleProvider, {
-  Buttons: ModeToggleButtons,
-  Quick: QuickSlot,
-  Detailed: DetailedSlot,
-});
+export { ModeToggleProvider as ModeToggle, ModeToggleButtons, QuickSlot, DetailedSlot };

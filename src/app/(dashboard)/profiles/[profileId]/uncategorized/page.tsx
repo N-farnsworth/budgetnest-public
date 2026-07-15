@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { categorizeTransaction } from "./actions";
 import { CategorizeRow } from "./CategorizeRow";
 import { QuickCategorize } from "./QuickCategorize";
-import { ModeToggle } from "./ModeToggle";
+import { ModeToggle, ModeToggleButtons, QuickSlot, DetailedSlot } from "./ModeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +56,7 @@ export default async function UncategorizedPage({ params }: UncategorizedPagePro
           {transactions.length} uncategorized transaction{transactions.length !== 1 ? "s" : ""}
         </h1>
         <div className="flex items-center gap-3">
-          {transactions.length > 0 && <ModeToggle.Buttons />}
+          {transactions.length > 0 && <ModeToggleButtons />}
           <a
             href={`/profiles/${profileId}`}
             className="rounded-xl border border-border px-4 py-2 text-sm text-text-secondary transition hover:border-sage hover:text-sage"
@@ -72,14 +72,14 @@ export default async function UncategorizedPage({ params }: UncategorizedPagePro
         </div>
       ) : (
         <div className="mt-8">
-          <ModeToggle.Quick>
+          <QuickSlot>
             <QuickCategorize
               transactions={quickTransactions}
               categories={profile.categories}
               profileId={profileId}
             />
-          </ModeToggle.Quick>
-          <ModeToggle.Detailed>
+          </QuickSlot>
+          <DetailedSlot>
             <div className="rounded-xl border border-border bg-white shadow-sm">
               {transactions.map((txn) => {
                 const action = categorizeTransaction.bind(null, profileId, txn.id);
@@ -93,7 +93,7 @@ export default async function UncategorizedPage({ params }: UncategorizedPagePro
                 );
               })}
             </div>
-          </ModeToggle.Detailed>
+          </DetailedSlot>
         </div>
       )}
     </ModeToggle>

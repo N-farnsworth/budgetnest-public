@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { railExpand } from "@/lib/motion-variants";
 import { logout } from "@/app/(auth)/actions";
-import ThemeToggle from "./ThemeToggle";
+
 
 interface IconRailProps {
   uncategorizedCount?: number;
@@ -231,7 +231,6 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
 
         {/* Bottom section */}
         <div className="mt-auto flex flex-col gap-1 w-full px-1.5">
-          <ThemeToggle />
 
           <Link
             href={navHref("/settings")}
@@ -352,8 +351,7 @@ export default function IconRail({ uncategorizedCount }: IconRailProps) {
 
               {/* Mobile bottom */}
               <div className="mt-auto flex flex-col gap-1">
-                <ThemeToggle />
-
+      
                 <Link
                   href={navHref("/settings")}
                   className={`h-10 rounded-lg flex items-center gap-3 px-2 text-white active:scale-95 transition-all duration-100 ${
