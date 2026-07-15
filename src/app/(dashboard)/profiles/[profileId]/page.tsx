@@ -243,9 +243,6 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             rolloverCents={budgetSummary.rolloverCents}
             budgetUsedPercent={budgetUsedPercent}
             monthElapsedPercent={monthElapsedPercent}
-            dailyAverageCents={dailyAverageCents}
-            projectedSpentCents={projectedSpentCents}
-            daysRemaining={daysRemaining}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CategoriesTile categories={topCategories} profileId={profile.id} />
@@ -260,7 +257,15 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
           <QuickStatsTile profileId={profile.id} overBudgetCount={overBudgetCount} />
           <SavingsGoalRing
             profileId={profile.id}
-            currentSavingsCents={Math.max(0, budgetSummary.incomeThisMonthCents - budgetSummary.spentThisMonthCents)}
+            categories={profile.categories.map((c) => ({ id: c.id, name: c.name }))}
+            categorySpentCents={Object.fromEntries(
+              profile.categories.map((c) => [
+                c.id,
+                profile.transactions
+                  .filter((t) => t.categoryId === c.id && t.amountCents < 0)
+                  .reduce((sum, t) => sum + Math.abs(t.amountCents), 0),
+              ])
+            )}
           />
           <AccountsTile profileId={profile.id} />
         </StaggerItem>
