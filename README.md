@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BudgetNest
 
-## Getting Started
+BudgetNest is a self-hosted personal budgeting application focused on privacy, bank synchronization, and practical budgeting automation.
 
-First, run the development server:
+I built it to explore the full lifecycle of a privacy-conscious financial application: importing external transaction data, keeping budgeting data isolated by profile, automating repetitive categorization work, and protecting sensitive credentials in a self-hosted deployment.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Major features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Profile-isolated budgeting and transaction data
+- Plaid bank linking with cursor-based transaction synchronization
+- Rule-based transaction auto-categorization
+- Recurring transaction generation
+- Budget planning, transaction search, reporting, and CSV export
+- Authentication and protected API routes
+- Containerized self-hosted deployment with Docker
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**TypeScript · React · Next.js · Prisma · SQLite · Plaid · Docker**
 
-## Learn More
+## Engineering highlights
 
-To learn more about Next.js, take a look at the following resources:
+- Plaid synchronization processes added, modified, and removed transactions in a cursor loop and persists the latest sync cursor.
+- Monetary values are stored as integer cents to avoid floating-point errors in budget calculations.
+- Sensitive Plaid access tokens are encrypted at rest with AES-256-GCM; encryption keys and API credentials are supplied through environment variables.
+- Sessions use encrypted `iron-session` cookies, household passwords are hashed with bcrypt, and profile ownership is verified at protected API boundaries.
+- CSRF origin checks, login rate limiting, security headers, and restricted container/runtime settings provide additional defense in depth.
+- Prisma provides the application data layer over SQLite while Next.js route handlers expose the application's API surface.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project status
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+BudgetNest is **actively under development** as a self-hosted personal project. It is not presented as a production-scale financial platform; the project is primarily a hands-on exploration of full-stack application design, data synchronization, security, and deployment.

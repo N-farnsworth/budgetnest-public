@@ -49,3 +49,6 @@ next-env.d.ts
 *.db-shm
 /data/
 /backups/
+
+# Local design/agent scratch data
+/.superpowers/
